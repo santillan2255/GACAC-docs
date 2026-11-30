@@ -4040,6 +4040,7 @@ Según DEC-047, solo quedan abiertas las preguntas de alto impacto. Las resuelta
 | DEC-047 | Estado de las preguntas (§21.0). |
 | DEC-050 | Identificador de pago nuevo y resolución de la clave de ProCoop durante la transición (§19). |
 | DEC-051 | El interés por pago online de una factura vencida se difiere a la próxima factura: la intención de pago que T06 crea lleva el importe que informa M07, sin recargo calculado por el conector. |
+| DEC-136 | Si el canal cobra el recargo en el acto, M07 incluye recargos + IVA en el importe de la intención y M05 emite ND al confirmar; el conector no recalcula fuera del importe informado. |
 | DEC-053 | Clave y CSR generados por la plataforma; se admite PFX (PA-INT-03; CU-INT-02). |
 | DEC-054 | IIBB Córdoba en O4 y el resto en O8 (FI-INT-18…22; PA-INT-24). |
 | DEC-055 | WhatsApp por Meta Cloud API con adaptador para Trii (FI-INT-63; PA-INT-05). |

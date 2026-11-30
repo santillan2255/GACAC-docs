@@ -373,7 +373,8 @@ Los depósitos por defecto 161 / 164 (STOCK) y 165 / 166 (FABRICACION) se fusion
 | 164 | VAR | FK DEPOSITO | Depósito por defecto (Ventas) | s/l (vía enum en Nucleo.GetDeposito) | Migrar | PRM-STK-P4-007 (compartido) | stk.defaultWarehouse[sales] | map(operación → ref:warehouses) | tenant / sucursal / usuario | — | M13 (+M11) |
 | 221 | VAR | L | Exigir carga de remitos al registrar dispositivos | s/l | Migrar | PRM-STK-P4-008 | stk.serialized.requireReceiptOnRegister | boolean | tenant | true | M13 |
 | 373 | VAR | L | No permitir stock negativo en movimientos entre depósitos | s/l | Migrar | PRM-STK-P4-009 (compartido) | stk.negativeStockPolicy[transfer] | map(tipo de movimiento → enum(block, warn, allow)) | tenant | block | M13 |
-| 2341 | VAR | Lista | Método de cálculo de valorización: FIFO / LIFO / PPP / precio venta / precio costo | clsInformes_Stock.GetFiltros / Imprimir; clsRevaluacion.InicializarFormulario | Migrar | PRM-STK-P4-010 | stk.valuation.defaultMethod | enum(fifo, lifo, weightedAverage, salePrice, costPrice) | tenant | fifo (A validar PA-CFG-P4-04) | M13 (+M15) |
+| 2341 | VAR | Lista | Método de cálculo de valorización: FIFO / LIFO / PPP / precio venta / precio costo | clsInformes_Stock.GetFiltros / Imprimir; clsRevaluacion.InicializarFormulario | Migrar | PRM-STK-P4-010 | stk.valuation.defaultMethod | enum(fifo, lifo, weightedAverage, salePrice, costPrice) | tenant | fifo contable; informes: los cinco (DEC-139) | M13 (+M15) |
+| — | VAR | L | Contabilizar automáticamente el costo de movimientos de stock | s/l | Migrar | PRM-STK-P4-013 | stk.valuation.autoPostToLedger | boolean | tenant | false (DEC-139: si true → M15 automático; si false → informes + asiento manual) | M13 M15 |
 | 2416 | VAR | L | Usar los precios de los productos trazables para la valuación | GetDatosInforme.GetCosto_OT / GetCosto_OM / GetCosto_Vales (+2) | Migrar | PRM-STK-P4-011 | stk.valuation.useSerializedUnitCost | boolean | tenant | true | M13 |
 | 2419 | VAR | L | Exigir ingresar obras en los vales | s/l | Migrar | PRM-STK-P4-012 | stk.voucher.requireProject | boolean | tenant | false | M13 |
 | 2525 | VAR | L | No permitir stock negativo en movimientos de vales | s/l | Migrar | PRM-STK-P4-009 (compartido) | stk.negativeStockPolicy[voucher] | map(tipo de movimiento → enum(block, warn, allow)) | tenant | block | M13 |
@@ -760,8 +761,9 @@ PRM-ID emitidos por código de anexo: TEC 75 · CMP 59 · CON 67 · TES 43 · ME
 - **Opciones:**
   - A) Bloqueo por módulo más bloqueo contable general que prevalece; T07 migra cada fecha **(Recomendada)** — mismo control operativo que hoy (por ejemplo, cerrar compras antes que contabilidad).
   - B) Solo el bloqueo contable general — más simple, pero se pierde el cierre escalonado por área.
-- **Impacto si no se responde:** se asume A.
-- **Bloquea:** M15 (bloqueos de período), M05/M12/M13/M14/M16/M18 (validación de fechas), O5/O8.
+- **Impacto:** A; además validar **fecha contable en período habilitado** (**DEC-138**).
+- **Bloquea:** M15 `periodGuard`, M05/M12/M13/M14/M16/M18 (validación de fechas), O5/O8.
+- **Estado:** Respondida (DEC-138).
 
 ### PA-CFG-P4-04 — Métodos de valorización de stock
 - **Pregunta:** ¿Qué métodos de la V2 2341 (FIFO, LIFO, PPP, precio de venta, precio de costo) se admiten para la **valuación contable** y cuáles solo como criterio de informe?
@@ -770,8 +772,9 @@ PRM-ID emitidos por código de anexo: TEC 75 · CMP 59 · CON 67 · TES 43 · ME
   - A) Contable: FIFO o PPP (uno por tenant). Informe: los cinco **(Recomendada)** — consistencia contable sin perder los informes gerenciales.
   - B) Replicar ProCoop: los cinco también para la valuación contable — continuidad total, con riesgo de valuaciones no admitidas.
   - C) Solo PPP — más simple; algunas cooperativas tendrían que cambiar su método.
-- **Impacto si no se responde:** se asume A; los tenants migrados con LIFO, precio de venta o precio de costo pasan a FIFO para la contabilidad, con aviso.
-- **Bloquea:** PRM-STK-P4-010; M13 valorización, M15 asientos de stock, O8.
+- **Impacto:** A; contabilización automática del costo **opcional por tenant**; si no, informes + asiento manual (**DEC-139**).
+- **Bloquea:** PRM-STK-P4-010, PRM-STK-P4-013; M13, M15, O8.
+- **Estado:** Respondida (DEC-139).
 
 ### PA-CFG-P4-05 — Topes previsionales y valores legales de sueldos
 - **Pregunta:** ¿Los topes de aportes (V2 2437 y 2438) y los valores legales similares los mantiene la plataforma para todos los tenants o los carga cada cooperativa?

@@ -151,7 +151,7 @@ Capabilities adicionales con riesgo (segregación de funciones, AGR-034 y MER-01
 | ID | Requisito | Origen | Prioridad | Ola | Estado | Criterio de aceptación |
 |---|---|---|---|---|---|---|
 | RF-CON-001 | Configuración contable por tenant: plan operativo vigente, moneda funcional ARS, zona horaria, formato de numeración de asientos, decimales de porcentajes de centros, activación de centros de costo (general o solo sueldos), tolerancia de redondeo, fecha base contable por módulo y modo de contabilización por módulo. | BASE §22; RN-08 §12.3; RN-09 CONTABILIDAD (P2547, P2714, P2978) | Núcleo | O5 | Adoptado | La configuración se publica versionada (T04) y cada asiento registra la versión aplicada. |
-| RF-CON-002 | Modo de contabilización por módulo de origen: **tiempo real** (un asiento por operación al recibir el evento), **resumen diario** o **resumen por rango** (los eventos quedan en bandeja y un lote los agrega), sin que ningún evento pueda contabilizarse dos veces. | DFA M19 mejoras; RN-08 §1.2, §6.1, §13.1 | Núcleo | O5 | A validar (PA-CON-01) | Con modo resumen diario, 1.000 facturas del día generan un asiento por servicio y concepto vinculado a los 1.000 eventos; reprocesar el día no duplica. |
+| RF-CON-002 | Modo de contabilización por módulo de origen: **tiempo real** (un asiento por operación al recibir el evento), **resumen diario** o **resumen por rango** (los eventos quedan en bandeja y un lote los agrega), sin que ningún evento pueda contabilizarse dos veces. Default **DEC-144**: tiempo real en módulos administrativos; resumen diario en facturación y cobranza masivas (`PRM-CON-014`). | DFA M19 mejoras; RN-08 §1.2, §6.1, §13.1 | Núcleo | O5 | Adoptado (DEC-144; PA-CON-01) | Con modo resumen diario, 1.000 facturas del día generan un asiento por servicio y concepto vinculado a los 1.000 eventos; reprocesar el día no duplica. |
 | RF-CON-003 | Fecha contable base por módulo: emisión, fecha contable del comprobante de compra (`FEC_CON`), fecha de acreditación, fecha de confirmación del pago o cierre de caja; opción de usar fecha de emisión en ventas. | INV `frmCierreDiario.chkFechaEmisionVentas`; RN-08 §6.2 | Estándar | O5 | Adoptado | Cambiar la base solo afecta eventos no contabilizados y queda auditado. |
 | RF-CON-004 | Roles de cuenta tipados por plan (cuentas por defecto del motor) que reemplazan los parámetros-cuenta P513, P2101–P2167 y P3141, más roles nuevos de CoopApps (§14.2). | RN-08 §6.1, §13.2, §15.2 `TipoCuenta`; RN-09 CONTABILIDAD | Núcleo | O5 | Adoptado | Cada rol apunta a una cuenta imputable del plan; un rol sin cuenta aparece en el validador. |
 | RF-CON-005 | Validador de salud de la configuración contable ("cuentas sin asignar"): lista cada rol, regla, entidad o combinación de dimensiones sin cuenta resoluble, con el enlace a la pantalla donde se configura; corre a demanda, al publicar configuración y cada noche. | RN-08 §6.1, §13.2 (`GetCuenta` agrega a "cuentas sin asignar" con la ruta del menú) | Núcleo | O5 | Adoptado | Un servicio nuevo sin cuenta de ingresos aparece en el validador antes de su primera factura. |
@@ -189,7 +189,7 @@ Capabilities adicionales con riesgo (segregación de funciones, AGR-034 y MER-01
 | RF-CON-027 | ABM de ejercicios: número, fecha desde, fecha hasta, estado; desde < hasta; número único; sin solapamiento ni contención de otro ejercicio. | CAT `CTEJER`; RN-08 §5.1, §15.2 (`ValidarEjercicio`); INV `abm_CtEjer` | Núcleo | O5 | Adoptado | Un ejercicio que contiene por completo a otro se rechaza (corrige el defecto de ProCoop). |
 | RF-CON-028 | Generación automática de períodos mensuales por ejercicio, incluidos ejercicios irregulares. | RN-08 §13.3 | Núcleo | O5 | Adoptado | Un ejercicio 01-07-2026 a 30-06-2027 genera 12 períodos. |
 | RF-CON-029 | Bloqueo por módulo dentro de cada período: comprobantes de venta, facturación, cobranza, compras, bancos, tesorería, financiaciones, viviendas, stock, sueldos, titulares, bienes de uso y contable, reemplazando las fechas de cierre P67, P500, P501, P502, P504, P505, P506, P432, P2376, P2785, P2778 y P2528. | RN-08 §1.1, §13.3; RN-09 CONTABILIDAD | Núcleo | O5 | Reemplazado por `accountingPeriods.moduleLocks` | Con cobranza bloqueada hasta 31-10-2026, un pago con fecha 30-10-2026 se rechaza con el mensaje de período cerrado. |
-| RF-CON-030 | Servicio de guarda de período (`periodGuard`) consultado por todos los módulos antes de registrar o modificar una operación con fecha; responde permitido/rechazado y motivo. | RN-08 §1.1 (`Nucleo.ModuloCerrado`, `EjercicioAbiertoALaFecha`); RN-09 P2528 (`clsModificacionFacturas`) | Núcleo | O5 | Adoptado | Modificar una factura de un período contable cerrado se rechaza aunque facturación esté abierta. |
+| RF-CON-030 | Servicio de guarda de período (`periodGuard`) consultado por todos los módulos antes de registrar o modificar una operación con fecha; responde permitido/rechazado y motivo. Valida bloqueo por módulo **y** que la **fecha contable** pertenezca a un período **habilitado** del ejercicio (DEC-138). | RN-08 §1.1 (`Nucleo.ModuloCerrado`, `EjercicioAbiertoALaFecha`); RN-09 P2528 (`clsModificacionFacturas`) | Núcleo | O5 | Adoptado | Modificar una factura de un período contable cerrado se rechaza aunque facturación esté abierta. |
 | RF-CON-031 | Cierre mensual de período con lista de control: eventos pendientes de configuración = 0, asientos en borrador = 0, cajas cerradas, conciliaciones sin diferencias no explicadas, amortizaciones y provisiones registradas, ajuste por inflación si es mensual. | BASE §22 (bloquear períodos cerrados), §76 | Núcleo | O5 | Adoptado | El cierre no se habilita mientras haya un evento pendiente; el sistema lista los bloqueantes. |
 | RF-CON-032 | Reapertura controlada de período: solicitud con motivo, aprobación (T11), plazo opcional de reapertura, auditoría y recierre. | BASE §22 (reaperturas autorizadas), §75 | Núcleo | O5 | Informado | La reapertura sin aprobación es imposible; queda constancia de quién, cuándo y por qué. |
 | RF-CON-033 | Varios ejercicios abiertos a la vez (anterior en cierre y nuevo en curso). | RN-08 §1.1 (`EjercicioAbiertoALaFecha`) | Núcleo | O5 | Adoptado | Se registran asientos de enero del ejercicio nuevo mientras se ajusta diciembre del anterior. |
@@ -228,7 +228,7 @@ Capabilities adicionales con riesgo (segregación de funciones, AGR-034 y MER-01
 | RF-CON-056 | Asiento por operación o resumen diario/por rango por módulo, con agrupación configurable por cuenta, centro y dimensiones (grupo contable, tipo de comprobante, zona, rubro, servicio). | RN-08 §6.1 (`DetalleXOperacion`, `EjecutarProcesoEntreFechas`), §6.4 | Núcleo | O5 | Adoptado | El resumen de ventas del 03-11-2026 agrupa por servicio y concepto. |
 | RF-CON-057 | Vínculo bidireccional documento ↔ evento ↔ asiento ↔ renglón. | BASE §75 (recorrer en ambos sentidos); RN-08 §13.1 | Núcleo | O5 | Informado | Desde la factura se abre su asiento; desde el renglón resumen, las facturas que lo componen. |
 | RF-CON-058 | Reversión automática al anular el documento o evento de origen: contraasiento vinculado en el período del origen si está abierto, o en el período abierto actual con referencia si está cerrado. | RN-08 §13.1 ("reversión automática al anular") | Núcleo | O5 | Adoptado | Anular una NC del 05-11 genera el contraasiento del 05-11. |
-| RF-CON-059 | Evento sin cuenta resuelta: queda "pendiente de configuración", genera alerta y bloquea el cierre del período, sin bloquear la operación de origen. | RN-08 §6.1 (`GuardarAsientos` no guarda si hay cuentas inexistentes) | Núcleo | O5 | A validar (PA-CON-02) | Cobrar en un medio nuevo sin cuenta no impide el cobro; el evento aparece en la bandeja de pendientes. |
+| RF-CON-059 | Evento sin cuenta resuelta: con `suspenseAccount` (DEC-145) se contabiliza provisionalmente en la **cuenta puente por defecto** (`unmappedConceptSuspense`) para evaluar y reimputar; alerta y exigencia de saldo **cero al cierre**; no bloquea la operación de origen. | RN-08 §6.1 (`GuardarAsientos` no guarda si hay cuentas inexistentes) | Núcleo | O5 | Adoptado (DEC-145; PA-CON-02) | Cobrar en un medio nuevo sin cuenta no impide el cobro; el movimiento queda en puente hasta reimputar. |
 | RF-CON-060 | Reprocesar eventos pendientes o con error luego de corregir la configuración, de a uno o masivamente. | RN-08 §6.1 | Núcleo | O5 | Adoptado | Tras asignar la cuenta, el reproceso contabiliza los 35 eventos pendientes. |
 | RF-CON-061 | Tolerancia de redondeo configurable en asientos automáticos: la diferencia dentro de la tolerancia va al rol de redondeo del módulo; fuera de ella, el evento queda en error. | RN-08 §5.2 (0,001 % contra P2111), §6.2; RN-09 P2163, P2164 | Núcleo | O5 | Adoptado | Una diferencia de ARS 0,01 en un resumen de cobranza va a "Redondeo cierre de caja". |
 | RF-CON-062 | Lote de contabilización (reemplazo del "Cierre automático"): rango de fechas, módulos a incluir (ventas, pagos de otros períodos, cobranzas, tesorería, bancos, financiaciones, compras, stock, capital, sueldos, fabricación, bienes de uso, cierre de ejercicio, ajuste por inflación), detalle diario o por rango, resumen o por operación, composición, filtro por tipos de factura, fecha de emisión en ventas, método de valuación de stock para informar; aplica a eventos en modo resumen y a reprocesos, nunca duplica. | RN-08 §6.1; INV `frmCierreDiario` (todas sus opciones) | Núcleo | O5 | Adoptado | Correr el lote dos veces para el mismo día no crea asientos nuevos: informa "0 eventos pendientes". |
@@ -249,7 +249,7 @@ Capabilities adicionales con riesgo (segregación de funciones, AGR-034 y MER-01
 | RF-CON-077 | Fiscal: liquidación de IVA (compensación débito/crédito, saldo a pagar o a favor), pago de impuestos, retenciones y percepciones a organismos, rendición de tasas de terceros cobradas. | BASE §61 ("Contabilidad: obligación por retenciones y su cancelación"), §97.4 | Estándar | O8 | Informado | El pago de ARS 2.000 de retenciones cancela el pasivo (CU-FIS-01). |
 | RF-CON-078 | Ventas de productos y ventas financiadas con costo de mercadería vendida e intereses a devengar. | RN-09 P2138; BASE §23 | Estándar | O8 | Adoptado | Una venta en 6 cuotas reconoce intereses mes a mes. |
 | RF-CON-079 | Tesorería financiera: préstamos recibidos, plazos fijos, intereses y gastos financieros, diferencias de cambio. | Práctica ERP; BASE §21 | Extensión | O8 | Adoptado | Un plazo fijo registra el interés devengado al vencimiento. |
-| RF-CON-080 | Asientos de ajuste de cierre como plantillas con reversión: provisión de SAC y vacaciones, previsión de incobrables, ingresos devengados no facturados, gastos devengados no facturados. | Práctica contable (RT FACPCE); RN-09 P2126 | Estándar | O8 | A validar (PA-CON-11, PA-CON-14) | La provisión de ingresos devengados no facturados del 31-12 se revierte el 01-01. |
+| RF-CON-080 | Asientos de ajuste de cierre como plantillas con reversión: provisión de SAC y vacaciones (criterio DEC-147: base en **utilidades del ejercicio menos amortizaciones** cuando corresponda), previsión de incobrables, ingresos devengados no facturados, gastos devengados no facturados. | Práctica contable (RT FACPCE); RN-09 P2126 | Estándar | O8 | Adoptado (DEC-147; PA-CON-11, PA-CON-14) | La provisión de ingresos devengados no facturados del 31-12 se revierte el 01-01. |
 
 ### 5.6 Centros de costo (secciones)
 
@@ -360,7 +360,7 @@ Capabilities adicionales con riesgo (segregación de funciones, AGR-034 y MER-01
 | RF-CON-143 | Presupuesto económico por ejercicio y versión, por cuenta, centro de costo, servicio y mes; carga manual, importación Excel, copia del ejercicio anterior con porcentaje de ajuste y distribución estacional. | AGR-028; BASE §55 | Estándar | O8 | A validar (PA-CON-12) | Se copia 2026 a 2027 con +30 % y estacionalidad de energía. |
 | RF-CON-144 | Aprobación y versionado del presupuesto (original y reformulaciones) con vigencia y auditoría. | AGR-028 | Estándar | O8 | Adoptado | La reformulación de julio conserva el original para comparar. |
 | RF-CON-145 | Compromisos: la OC aprobada (y opcionalmente contratos y SA autorizadas) compromete presupuesto; se libera al cancelar; se reduce al devengar la factura. | AGR-028 (ejemplo: OC compromete; cancelarla libera sin inventar un ingreso) | Estándar | O8 | Informado | Cancelar una OC de ARS 40.000 libera ARS 40.000 de compromiso. |
-| RF-CON-146 | Control presupuestario al aprobar la OC: disponible = presupuesto − comprometido − devengado sin compromiso; política advertir, exigir autorización o bloquear. | AGR-028 (límites de autorización y excepciones) | Estándar | O8 | A validar (PA-CON-09) | Una OC que excede requiere autorización del aprobador. |
+| RF-CON-146 | Control presupuestario al aprobar la OC: solo si `con.budget.enabled` (DEC-146). Disponible = presupuesto − comprometido − devengado sin compromiso; política `con.budget.controlPolicy` (advertir, exigir autorización o bloquear). Sin presupuesto activo, no aplica control (solo informes opcionales). | AGR-028 (límites de autorización y excepciones) | Estándar | O8 | Adoptado (DEC-146; PA-CON-09) | Una OC que excede requiere autorización del aprobador. |
 | RF-CON-147 | Ejecución presupuestaria: presupuesto, comprometido, devengado y pagado como columnas separadas que no se suman entre sí, por cuenta, centro, servicio y mes, con desvíos. | AGR-028 (criterio de aceptación) | Estándar | O8 | Informado | El total de gastos no suma comprometido + devengado. |
 | RF-CON-148 | Vínculo con el flujo de fondos proyectado de TES (TES proyecta; CON aporta el presupuesto financiero). | BASE §21; DFA M18 (flujo de fondos) | Extensión | O8 | Adoptado | El flujo de TES muestra columna "presupuestado". |
 | RF-CON-149 | Proyección de costo laboral de SUE como fuente del presupuesto de sueldos. | BASE §104 SUE-014 | Extensión | O9 | Informado | Se importa la proyección de SUE como versión borrador. |
@@ -441,7 +441,7 @@ Decisión: **Replicar** (igual que ProCoop), **Mejorar** (mismo propósito con m
 | RN-CON-037 | Deudores por refinanciación: separar o no por tipo de deudor. | P2619 (RN-09). | Replicar. | P2619 → PRM-CON-022 | — |
 | RN-CON-038 | Financiaciones: tomar el rubro del producto de financiación (variable 308) en asientos de ventas y cobranza. | P3061 (RN-09). | Replicar. | P3061 → PRM-CON-023 | Contenido de la variable 308 |
 | RN-CON-039 | Los pagos de capital y servicios a contabilizar excluyen anulados y prescriptos y filtran por titulares activos/no activos y por el grupo contable del parámetro recibido. | `GetPagos` filtra por el grupo contable "actual" del objeto (defecto) (RN-08 §15.2). | Mejorar (corrige defecto). | — | — |
-| RN-CON-040 | Validar la configuración antes de operar: la publicación de configuración y el validador nocturno detectan faltantes; al contabilizar, un faltante deja el evento pendiente. | La falta se detecta al contabilizar (RN-08 §13.2). | Mejorar. | — | A validar (PA-CON-02) |
+| RN-CON-040 | Validar la configuración antes de operar: la publicación de configuración y el validador nocturno detectan faltantes; al contabilizar, un faltante usa cuenta puente si `suspenseAccount` (DEC-145). | La falta se detecta al contabilizar (RN-08 §13.2). | Mejorar. | PRM-CON-028, PRM-CON-061 | — |
 | RN-CON-041 | El emisor del evento no elige cuentas; si un módulo necesita mostrar "asiento contable" (ej. en la OP), consulta a CON el asiento vinculado o la previsualización por reglas. | P2308 "Mostrar asiento contable en orden de pago" (sin uso directo, RN-09 COMPRAS). | Reemplazar por API de previsualización. | P2308 | — |
 
 ### 6.3 Asientos por módulo (detalle de imputación; matriz completa en §9.1)
@@ -505,7 +505,7 @@ Decisión: **Replicar** (igual que ProCoop), **Mejorar** (mismo propósito con m
 | ID | Regla | Comportamiento ProCoop (fuente) | Decisión en CoopApps | Parámetros | [VERIFICAR] |
 |---|---|---|---|---|---|
 | RN-CON-080 | Ejercicio válido: desde < hasta, número único, sin solapamiento con otro y sin contener a otro. | `ValidarEjercicio`: mensaje de fechas invertido y no detecta contención (defectos) (RN-08 §15.2). | Mejorar. | — | — |
-| RN-CON-081 | Toda operación de cualquier módulo con fecha en un período bloqueado para ese módulo, o anterior o igual a su fecha de bloqueo, se rechaza con "La fecha de la operación es anterior a la fecha de cierre de <módulo>". El módulo contable exige además ejercicio abierto. | `Nucleo.ModuloCerrado` con 11 fechas de cierre; contable exige `CTEJER.ABIERTO` y P2528 (RN-08 §1.1). | Reemplazar (`periodGuard`). | P67, P432, P500, P501, P502, P504, P505, P506, P2376, P2778, P2785, P2528 | — |
+| RN-CON-081 | Toda operación de cualquier módulo con fecha en un período bloqueado para ese módulo, o anterior o igual a su fecha de bloqueo, se rechaza con "La fecha de la operación es anterior a la fecha de cierre de <módulo>". Además se rechaza si la **fecha contable** no cae en un período **habilitado** del ejercicio (DEC-138). El módulo contable exige ejercicio abierto. | `Nucleo.ModuloCerrado` con 11 fechas de cierre; contable exige `CTEJER.ABIERTO` y P2528 (RN-08 §1.1). | Reemplazar (`periodGuard`). | P67, P432, P500, P501, P502, P504, P505, P506, P2376, P2778, P2785, P2528 | — |
 | RN-CON-082 | Reapertura de período o ejercicio: solicitud con motivo, aprobación (dos usuarios para ejercicio), auditoría; en ejercicio se revierten los asientos de cierre/apertura, no se borran. | Eliminar un asiento de cierre/apertura puede eliminar en cascada los tres y reabrir (RN-08 §5.2). | Reemplazar. | PRM-CON-011 | — |
 | RN-CON-083 | Cierre de ejercicio: sin asientos de cierre previos; resultados (naturaleza ingresos y egresos) se saldan contra la cuenta de resultados de prefijo más largo coincidente o el rol asignación de resultados; luego el asiento patrimonial salda activo, pasivo y patrimonio neto incluyendo el resultado; la apertura invierte el patrimonial al día siguiente; se guardan los tres asientos con fecha y usuario. | `ValidarCierre`, `CierreResultados`, `CierreCtasPatrimoniales`, `AperturaEjercicio` (RN-08 §5.4). | Replicar (naturaleza en lugar de prefijos). | Rol 513; P508–P514 (migración) | — |
 | RN-CON-084 | Cuentas de orden en el cierre según configuración. | El ejercicio no debe tener cuentas de orden (P512) con saldo (RN-08 §5.4). | A validar. | PRM-CON-012 | A validar (PA-CON-13) |
@@ -558,7 +558,7 @@ Decisión: **Replicar** (igual que ProCoop), **Mejorar** (mismo propósito con m
 | RN-CON-111 | Una simulación congela (por versión y fecha de corte) las reglas, el plan, el universo de eventos y los supuestos; re-ejecutarla con los mismos insumos produce el mismo resultado. | — | Adoptar (BASE §55 "hipótesis identificables y repetibles"). | — | — |
 | RN-CON-112 | La proyección de saldos (`ledgerBalances`) se actualiza en la misma transacción que el asiento; un job nocturno la reconstruye desde los renglones y una diferencia genera alerta crítica sin corregir en silencio. | Saldos guardados en `CTPLAN` (`SDO_CTA`, `SAL_ACT`) (CAT §17). | Reemplazar (AGR-011). | — | — |
 | RN-CON-113 | Un asiento automático no es editable. Su corrección es: corregir la configuración, revertir y reprocesar el evento (nuevo asiento vinculado). Los asientos manuales en borrador son editables solo por su autor o por quien tenga `con.asientos.editar`. | Los asientos automáticos se pueden modificar o borrar como cualquier otro (RN-08 §5.2). | Reemplazar. | — | — |
-| RN-CON-114 | La cuenta puente del rol `unmappedConceptSuspense` (P2111) solo recibe importes por tolerancia de redondeo; si al cerrar el período tiene saldo distinto de cero, el cierre exige justificación aprobada. | Recibe toda diferencia de compras y la de redondeo de asientos (RN-08 §5.2, §6.2). | Mejorar (T04b observación V2 2111). | PRM-CON-018 | — |
+| RN-CON-114 | La cuenta puente del rol `unmappedConceptSuspense` (DEC-145) recibe eventos sin cuenta resuelta para evaluación y reimputación; al cerrar el período el saldo debe ser **cero** (salvo tolerancia PRM-CON-018). | Recibe toda diferencia de compras y la de redondeo de asientos (RN-08 §5.2, §6.2). | Mejorar (T04b observación V2 2111). | PRM-CON-018, PRM-CON-028 | — |
 | RN-CON-115 | Un compromiso presupuestario no genera asiento oficial; vive solo en el registro presupuestario. | — | Adoptar AGR-028. | — | — |
 | RN-CON-116 | La IA puede sugerir cuentas, centros y anomalías; nunca contabiliza, aprueba, cierra ni modifica reglas sin confirmación humana auditada. | — | Adoptar (CNX, AGR-030). | — | — |
 | RN-CON-117 | Cada asiento guarda fecha contable (`accountingDate`) y fecha de registro (`recordedAt`); todos los reportes permiten elegir cualquiera de las dos, y la de registro nunca se modifica. | `FEC_ASI` y `FEC_REG` en `CTASIEN`; listado por cualquiera de las dos (RN-08 §15.2 `GetAsientos`). | Replicar (AGR-010). | — | — |
@@ -1672,7 +1672,7 @@ Copia el universo real (líneas `posted` del rango y corte), aplica supuestos (e
 | JOB-CON-18 | `con:transcribir-rubricado` | A demanda | Genera PDF de hojas rubricadas con folios correlativos y registra transcripción. |
 | JOB-CON-19 | `con:salud-configuracion` | Diario y al publicar config | Detecta roles sin cuenta, cuentas no imputables usadas, reglas solapadas, conceptos/productos/bancos/proveedores sin cuenta, centros obligatorios faltantes. |
 | JOB-CON-20 | `con:asientos-recurrentes` | Diario | Genera asientos de plantillas recurrentes y reversiones automáticas de provisiones. |
-| JOB-CON-21 | `con:provisiones-cierre` | Cierre mensual | Provisiones de SAC/vacaciones (con datos SUE), incobrables (con antigüedad de MOR/COB) e ingresos no facturados (con consumo aprobado de MED y cuadro tarifario). |
+| JOB-CON-21 | `con:provisiones-cierre` | Cierre mensual | Provisiones de SAC/vacaciones (con datos SUE; criterio utilidades − amortizaciones, DEC-147), incobrables (con antigüedad de MOR/COB) e ingresos no facturados (con consumo aprobado de MED y cuadro tarifario). |
 | JOB-CON-22 | `con:diferencia-cambio` | Cierre mensual | Revalúa saldos en moneda extranjera con cotización de TES. |
 | JOB-CON-23 | `con:devengar-derechos-sepultura` | Cierre mensual | Con PRM-CON-193 = `deferredOverTerm`, devenga la porción del período del ingreso diferido por derechos de sepultura (M-135; HUECO-CEM-04). |
 
@@ -2099,7 +2099,8 @@ Columnas: PRM-ID del anexo; clave; tipo; ámbito; default para tenants nuevos (l
 | PRM-CON-025 | `con.posting.cashTrigger` | `enum(onPaymentConfirmed, onCashboxClosed)` | tenant | `onPaymentConfirmed` | Momento del asiento de cobros en caja (PA-CON-10). | Nuevo |
 | PRM-CON-026 | `con.posting.workOrders.useProductPurchaseAccount` | `boolean` | tenant | `false` | Usar cuenta de compras del rubro en OT y OM. | V2 2548 / PRM-CON-P4-058 |
 | PRM-CON-027 | `con.posting.loanedEquipmentEntries` | `boolean` | tenant | `true` | Generar asiento de productos en comodato. | V2 2734 / PRM-CON-P4-060 |
-| PRM-CON-028 | `con.posting.unpostablePolicy` | `enum(pendingNoBlock, blockSource, suspenseAccount)` | tenant | `pendingNoBlock` | Qué hacer si falta cuenta (PA-CON-02). | Nuevo |
+| PRM-CON-028 | `con.posting.unpostablePolicy` | `enum(pendingNoBlock, blockSource, suspenseAccount)` | tenant | `suspenseAccount` (DEC-145) | Si falta cuenta: puente configurable y reimputación (PA-CON-02). | Nuevo |
+| PRM-CON-061 | `con.posting.defaultSuspenseLedgerAccountId` | `ref:ledgerAccounts` | tenant | — (obligatorio si `suspenseAccount`) | Cuenta puente por defecto para eventos sin cuenta (DEC-145). | Nuevo |
 | PRM-CON-029 | `con.posting.summaryGroupBy` | `enum[]` (día, servicio, concepto, tipo de factura, caja, ente) | tenant / módulo | día + servicio + concepto | Agrupación del resumen. | `chkDetalleXOperacion` |
 | PRM-CON-030 | `con.posting.purchases.nonCreditableVatAsExpense` | `boolean` | tenant | `true` | Registrar como gasto el IVA no tomado. | V2 2890 / PRM-CON-P4-001 |
 | PRM-CON-031 | `con.posting.purchases.vatByCostCenterLine` | lectura de `cmp.invoice.vatRateByCostCenterLine` | tenant | (de CMP) | IVA computable por renglón de centro en compras; CON lo aplica al resolver IVA CF/gasto. | V2 2902 / PRM-CMP-P4-051 |
@@ -2108,11 +2109,12 @@ Columnas: PRM-ID del anexo; clave; tipo; ámbito; default para tenants nuevos (l
 | PRM-CON-034 | `con.fixedAssets.useHistoricalValues` | `boolean` | tenant | `false` | Valores históricos para amortización e inflación. | V2 3076 / PRM-CON-P4-065 |
 | PRM-CON-035 | `con.inflation.settings` | `object {enabled, frequency: enum(annual, monthly), method}` | tenant | `{true, annual, integral}` | Ajuste por inflación (PA-CON-07). | `chkAjusteInflacion`; V2 2139 (cuenta) |
 | PRM-CON-036 | `con.inflation.seriesId` | `ref:economicIndexSeries` (T04; antes `inflationIndexSeries`, CTR-DAT-29) | tenant | serie FACPCE | Serie de índices. | `TABINFL` |
-| PRM-CON-037 | `con.provisions` | `object {sac, vacations, badDebts: {enabled, method}}` | tenant | todos `true` | Provisiones automáticas (PA-CON-11). | Nuevo |
+| PRM-CON-037 | `con.provisions` | `object {sac, vacations, badDebts: {enabled, method}, resultBasis: enum(netIncomeMinusDepreciation, payrollAccrual, custom)}` | tenant | habilitados; `resultBasis` = `netIncomeMinusDepreciation` (DEC-147) | Provisiones automáticas (PA-CON-11). | Nuevo |
 | PRM-CON-038 | `con.unbilledRevenue.enabled` | `boolean` | tenant | `false` | Provisión de ingresos devengados no facturados (PA-CON-14). | Nuevo |
 | PRM-CON-039 | `con.reconciliation.settings` | `object {kinds[], schedule, tolerance: money, blocking: enum[]}` | tenant | deudores y bancos diarios; tolerancia 0 | Conciliaciones. | Nuevo |
 | PRM-CON-040 | `con.posting.payrollEntryFormat` | lectura de `sue.posting.entryFormat` (1 recibos + contribuciones, 2 por sindicato, 3 personalizado) | tenant | (de SUE) | Formato del asiento de sueldos. | V2 2207 / PRM-SUE-P4-002 |
-| PRM-CON-041 | `con.budget.controlPolicy` | `enum(info, warn, authorize, block)` | tenant / centro | `authorize` | Control presupuestario (PA-CON-09). | Nuevo |
+| PRM-CON-041 | `con.budget.controlPolicy` | `enum(info, warn, authorize, block)` | tenant / centro | `authorize` | Control al exceder (PA-CON-09); aplica solo si PRM-CON-060. | Nuevo |
+| PRM-CON-060 | `con.budget.enabled` | `boolean` | tenant | `false` | Habilita módulo presupuestario y control DEC-146. | Nuevo |
 | PRM-CON-042 | `con.budget.commitmentSources` | `enum[]` (OC, contratos, solicitudes) | tenant | OC | Qué compromete presupuesto. | Nuevo (AGR-028) |
 | PRM-CON-043 | `con.budget.scope` | `enum(economic, economicAndFinancial)` | tenant | `economic` | Alcance del presupuesto (PA-CON-12). | Nuevo |
 | PRM-CON-044 | `con.simulation.retentionDays` | `integer` | tenant | 365 | Conservación de escenarios no archivados. | Nuevo |
@@ -2528,14 +2530,17 @@ Corte: se migra el plan, la configuración y **todos los ejercicios históricos*
 - **Pregunta**: ¿cada módulo contabiliza por operación en tiempo real o por resumen diario?
 - **Contexto**: la facturación y la cobranza masivas generan decenas de miles de documentos por mes; ProCoop resume por lote (RN-08 §6.1); BASE §75 exige trazabilidad documento ↔ asiento.
 - **Opciones**: A) Todo por operación en tiempo real. B) **(Recomendada)** Tiempo real por operación en ERP administrativo (compras, tesorería, stock, sueldos, capital) y resumen diario por servicio y concepto en facturación y cobranza masivas, con vínculo renglón → documentos. C) Todo por lote como ProCoop.
-- **Impacto si no se responde**: se aplica B como default de PRM-CON-014.
+- **Impacto:** B (`PRM-CON-014`; **DEC-144**).
 - **Bloquea**: RF-CON-002, P-CON-02 (no bloquea el desarrollo).
+- **Estado:** Respondida (DEC-144).
 
 ### PA-CON-02 — Evento sin cuenta configurada
 
 - **Pregunta**: ¿qué pasa con la operación de origen si falta una cuenta?
 - **Opciones**: A) **(Recomendada)** No se bloquea el origen; el evento queda pendiente y bloquea el cierre del período. B) Se bloquea la operación de origen. C) Se imputa a una cuenta puente.
-- **Impacto si no se responde**: A (PRM-CON-028). **Bloquea**: RN-CON-022, P-CON-01.
+- **Impacto:** A con imputación a **cuenta puente por defecto**, reimputación y saldo **cero al cierre** (**DEC-145**; `suspenseAccount`, PRM-CON-028/061).
+- **Bloquea**: RN-CON-022, RN-CON-114, RF-CON-059, P-CON-01.
+- **Estado:** Respondida (DEC-145).
 
 ### PA-CON-03 — Contabilidad durante el paralelo con ProCoop
 
@@ -2572,7 +2577,9 @@ Corte: se migra el plan, la configuración y **todos los ejercicios históricos*
 ### PA-CON-09 — Control presupuestario
 
 - **Opciones**: A) Solo informativo. B) **(Recomendada)** Advertir y exigir autorización para exceder. C) Bloquear.
-- **Impacto si no se responde**: B (PRM-CON-041). **Bloquea**: RF-CON-143–RF-CON-149.
+- **Impacto:** B **solo si** el tenant habilita presupuesto; módulo **opcional** (`PRM-CON-060`, **DEC-146**).
+- **Bloquea**: RF-CON-143–RF-CON-149.
+- **Estado:** Respondida (DEC-146).
 
 ### PA-CON-10 — Momento del asiento de cobros en caja
 
@@ -2582,7 +2589,9 @@ Corte: se migra el plan, la configuración y **todos los ejercicios históricos*
 ### PA-CON-11 — Provisiones automáticas
 
 - **Opciones**: A) **(Recomendada)** SAC, vacaciones e incobrables automáticos y configurables. B) Solo manuales. C) Solo incobrables.
-- **Impacto si no se responde**: A (PRM-CON-037). **Bloquea**: JOB-CON-21.
+- **Impacto:** A; base de cálculo vinculada a **utilidades del ejercicio menos amortizaciones** al cierre (**DEC-147**; PRM-CON-037).
+- **Bloquea**: JOB-CON-21, RF-CON-080.
+- **Estado:** Respondida (DEC-147).
 
 ### PA-CON-12 — Alcance del presupuesto
 
@@ -2664,6 +2673,10 @@ Corte: se migra el plan, la configuración y **todos los ejercicios históricos*
 | DEC-096 (entidad jurídica en centros de costo) | §7 (convenciones), §7.16; RF-CON-081; RN-CON-127 (incluye alcance por entidad de T02); PAN-CON-24; ESC-CON-32; CTR-CON-22 |
 | DEC-095 (obligaciones propias; base de capital de M17) | §7.39 (`entityType: ownTaxObligation`); RF-CON-163; RN-CON-128; M-137, M-138; §12.2 (EVT-FIS-26 `fis.obligation.cancelled`); PRM-CON-196, PRM-CON-197; ESC-CON-33; CTR-CON-23 |
 | DEC-069 (contabilidad durante la convivencia) | PA-CON-03 (Respondida); RF-CON-140 |
+| DEC-144 Modo de contabilización | RF-CON-002, PRM-CON-014, PA-CON-01 |
+| DEC-145 Cuenta puente sin cuenta | RF-CON-059, RN-CON-040/114, PRM-CON-028/061, PA-CON-02 |
+| DEC-146 Presupuesto opcional | PRM-CON-060/041, RF-CON-146, PA-CON-09 |
+| DEC-147 Provisiones utilidades − amort. | PRM-CON-037, RF-CON-080, JOB-CON-21, PA-CON-11 |
 | RN-FIS-124 (aporte de capital, M06) | M-02; RN-CON-104; ESC-CON-29 |
 | EVT-SOC-04 / EVT-SOC-05 (M18) | M-130, M-135; §12.2 |
 | T05 §20 (CTR-DAT-29, 30, 31, 57) | §7, §7.13, §7.15, §7.29/7.30, EVT-CON-07, §19; CTR-CON-19 |

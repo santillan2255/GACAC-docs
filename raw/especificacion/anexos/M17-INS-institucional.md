@@ -190,15 +190,15 @@ Reglas de separación de tareas (AGR-008): quien registra un rescate no puede ap
 | RF-INS-029 | ABM de **rubros de capital** con código y descripción; la cuenta contable se asigna en M15 (`entityAccountAssignments`, `entityType: capitalRubric`; CTR-DAT-57, antes "y cuenta contable (mapeo a M15)"). Un rubro de productos solo puede pertenecer a un rubro de capitalización. | CAT `RUBCAPI` (`COD_RCC`, `COD_RUB`, `DES_RCC`, `COD_CTA`), RN-08 §5 (`Exist_Rubro_Rubcapi`) | Núcleo | O5 | Adoptado (DEC-019; antes A validar PA-INS-03) | Asignar un rubro ya vinculado a otro rubro de capitalización se rechaza. |
 | RF-INS-030 | Definir qué **conceptos/productos o servicios del catálogo** generan capital y en qué proporción (por producto o por servicio). | INV `abm_Capital` (`TipoDeCapital`, `rbProducto`, `rbServicio`), RN-06 §9 (`RUBCAPI`) | Núcleo | O5 | Adoptado (DEC-019; antes A validar PA-INS-03) | Facturar un concepto capitalizable genera movimiento `billed` por el importe configurado. |
 | RF-INS-031 | **Importe de capital al alta de un servicio**: monto o cantidad de cuotas sociales a suscribir cuando se contrata un servicio. | RN-06 §9 (`SERSOC.IMP_CAPITAL`, `_Servicio`), INV `abm_Socios.GuardarCapitalServicio`, `clsSocios_Capital.Generar_ImporteCapital_Sersoc` | Estándar | O5 | Adoptado (DEC-019; antes A validar PA-INS-03) | Al activarse el contrato (evento de M01/M10) se registra la suscripción una única vez. |
-| RF-INS-032 | **Reglas de suscripción** versionadas: cuotas sociales mínimas al ingreso, por servicio, por categoría; plan de integración (contado, cuotas en factura, cuotas en documento propio). | BASE §97.7, MER-011 | Estándar | O10 | A validar (PA-INS-01) | La regla vigente a la fecha de ingreso es la que se aplica; cambiar la regla no altera suscripciones previas. |
+| RF-INS-032 | **Reglas de suscripción** versionadas: cuotas mínimas al ingreso; alcance **por conexión** o **monto único por cuenta** según estatuto (DEC-148); por servicio, categoría; plan de integración (contado, cuotas en factura o documento propio). | BASE §97.7, MER-011 | Estándar | O10 | Adoptado (DEC-148; PA-INS-01) | La regla vigente a la fecha de ingreso es la que se aplica; cambiar la regla no altera suscripciones previas. |
 | RF-INS-033 | **Valor nominal de la cuota social** versionado **por entidad jurídica** (`capitalShareValues.legalEntityId`; DEC-096) y cantidad de cuotas por asociado. Las reglas de suscripción (RF-INS-032, `capitalSubscriptionRules.legalEntityId`) también son de una entidad. | CAT `SOCIOS.ACCIONES`, Ley 20.337 (cuotas iguales e indivisibles); DEC-096 | Estándar | O10 | Adoptado | La cantidad de cuotas × valor nominal vigente a la suscripción = capital suscripto. |
-| RF-INS-034 | Configurar el **momento de suscripción**: en la afiliación o al facturar. | V2 2636, V2 73, RN-08 §6.4 | Núcleo | O5 | A validar (PA-INS-01) | Con "al facturar" no hay movimiento `subscribed` hasta la emisión; con "afiliación" se registra al aprobar el ingreso. |
+| RF-INS-034 | Configurar el **momento de suscripción**: en la afiliación (default DEC-148) o al facturar/activar servicio; el importe suscrito sigue `ins.capital.subscriptionScope` por cuenta. | V2 2636, V2 73, RN-08 §6.4 | Núcleo | O5 | Adoptado (DEC-148; PA-INS-01) | Con "al facturar" no hay movimiento `subscribed` hasta la emisión; con "afiliación" se registra al aprobar el ingreso. |
 | RF-INS-035 | Registrar la **integración** al confirmarse el pago, en proporción pago/total del comprobante. | RN-06 §9 (`_Pagos`), V2 2916 | Núcleo | O5 | Adoptado (DEC-019; antes A validar PA-INS-03) | Pago parcial del 40 % de un comprobante con ARS 1.000 de capital integra ARS 400. |
 | RF-INS-036 | **Libro mayor de capital** por asociado, cuenta y servicio (`capitalMovements`) con tipos: suscripción, facturación, comprometido, integración, ajuste, reversión, transferencia (entrada/salida), reserva, recupero de reserva, rescate, capitalización de retornos, carga manual, migración. Cada movimiento lleva el `legalEntityId` del documento origen (comprobante, pago, convenio) o, si no lo hay, el de la membresía, y se imputa a la membresía de la persona **en esa entidad**; si la persona no es asociada de esa entidad, queda como capital a regularizar de esa entidad (CTR-INS-06), nunca en la membresía de otra entidad (RN-INS-053; DEC-096). | RN-06 §9, CAT `CAPITAL` (`FACTURADO`, `COMPVEN`, `EMISION`, `VTO1`, `ID_FAC`); DEC-096 | Núcleo | O5 | Adoptado | La suma de movimientos por tipo reproduce suscripto, facturado, integrado y comprometido de cualquier asociado. |
 | RF-INS-037 | Registrar capital desde todas las **fuentes**: ítems facturados, comprobantes de venta (comprometido), importe del servicio al alta, pagos, convenios/financiaciones, recálculo por fecha. | RN-06 §9 (`Guardar_CAPITAL`, `_CompVen`, `_Servicio`, `_Pagos`, `_Reccon`, `Guardar_CAPITAL_Comprometido`, `Relacionar_CompVen_OT`), RN-04 (`RegistrarFinanciacion`) | Núcleo | O5 | Adoptado | Cada fuente produce exactamente un movimiento por documento origen (clave de idempotencia). |
 | RF-INS-038 | **Job de registración de capital** idempotente por lote de facturación y por pagos, con progreso, reanudación y reporte de excepciones. | RN-06 §9 (`Guardar_CAPITAL_Th`, `Tipo_Registracion_Capital`: remito, factura, pago, pago y facturas, financiación, revisión), RN-02 (masiva) | Núcleo | O5 | Reemplazado por JOB-INS-01 (mejora del hilo de fondo) | Ejecutar dos veces el job sobre el mismo lote no duplica movimientos. |
 | RF-INS-039 | **Modo revisión**: recalcular el capital de un período comparando movimientos esperados con registrados y proponer ajustes sin duplicar. | RN-06 §9 (modo "revisión", movimientos de más de 20 días), V2 2855 | Estándar | O10 | Adoptado | La revisión de un período ya correcto no propone ajustes. |
-| RF-INS-040 | Cobrar **cuotas sociales en la factura del servicio** o en documento propio, con exhibición diferenciada del aporte respecto del precio del servicio, en documento, cuenta corriente y contabilidad. | BASE §97.7, MER-010, DFA M24 ("cobrada en la factura"), CAT `FACTURAS`/`SERVICIO` ↔ `CAPITAL` | Estándar | O5 | Adoptado (DEC-061; antes A validar PA-INS-02) | El comprobante muestra la cuota social en renglón propio con leyenda configurable y sin mezclarla con el abono. |
+| RF-INS-040 | Cobrar cuotas sociales en **documento propio** (default DEC-149), con opción de agrupar otros cargos no regulados; **prohibido** en liquidación de **servicios públicos**; modo legacy `inServiceInvoice` solo servicios no regulados (DEC-061 histórico). | BASE §97.7, MER-010, DFA M24 | Estándar | O5 | Adoptado (DEC-149, DEC-061; PA-INS-02) | El aporte se exhibe separado del precio del servicio público; auxiliar y contabilidad propios. |
 | RF-INS-041 | Registrar capital social incluido en **convenios y financiaciones** y su reversión si el convenio se anula. | RN-04 (`RegistrarFinanciacion` registra capital social; anulación borra `CAPITAL`) | Estándar | O6 | Adoptado | Anular un convenio genera contramovimientos de capital; no se borra ningún movimiento. |
 | RF-INS-042 | **Reversión por anulación** de factura, nota de crédito o reversión de pago mediante contramovimientos vinculados. | RN-02 (anulación borra `CAPITAL`; `ValidarCapitalizacionEnFacturas`), RN-05 (anulación de pago borra `CAPITAL`) | Núcleo | O5 | Reemplazado por contramovimiento (mejora) | Después de anular, el saldo vuelve al previo y existen ambos movimientos con referencia cruzada. |
 | RF-INS-043 | **Ajuste de capital** al modificar un comprobante (cambio de importe de producto). | RN-02 (`RegistrarCambios` inserta movimiento `CAPITAL` de ajuste) | Estándar | O5 | Adoptado | El ajuste referencia al comprobante y al cambio que lo originó. |
@@ -228,8 +228,8 @@ Reglas de separación de tareas (AGR-008): quien registra un rescate no puede ap
 | RF-INS-061 | Aplicar el **esquema de distribución** configurable: reserva legal, fondo de acción asistencial y laboral, fondo de educación y capacitación cooperativas, interés a cuotas sociales (si el estatuto lo autoriza, con tope), retorno a asociados y otros destinos aprobados. | Ley 20.337 (distribución de excedentes) [VERIFICAR porcentajes y topes], MER-011 | Estándar | O10 | Adoptado | Con excedente ARS 1.000.000 y 5 %/5 %/5 %, los fondos reciben ARS 50.000 cada uno antes del retorno. |
 | RF-INS-062 | **Simular** la distribución (escenario aislado) con criterio de retorno: proporcional a facturación/uso por servicio, a capital integrado o a otro criterio aprobado. | MER-011, BASE §33 "Escenario de simulación" | Estándar | O10 | Adoptado | La simulación no genera movimientos y puede exportarse para la asamblea. |
 | RF-INS-063 | Vincular la distribución con la **resolución de asamblea** que la aprueba; sin resolución no se ejecuta. | MER-011 ("según lo resuelva la asamblea") | Núcleo | O10 | Adoptado | Ejecutar sin `resolutionId` aprobado se rechaza. |
-| RF-INS-064 | **Ejecutar** la distribución por asociado: capitalización (movimiento de capital), crédito en cuenta corriente (M07) o pago (M14), con constancia individual y asiento. | MER-011 | Estándar | O10 | A validar (PA-INS-11) | La suma de asignaciones = importe aprobado para retornos; cada asociado tiene una constancia. |
-| RF-INS-065 | Tratamiento de **retornos de egresados o no localizables** (a pagar, a reserva, prescripción configurable). | MER-011 | Extensión | O10 | A validar (PA-INS-11) | Los retornos no cobrados quedan en una cuenta de pasivo identificada por asociado. |
+| RF-INS-064 | **Ejecutar** la distribución según resolución de asamblea (DEC-151): por asociado, capitalización por uso de servicios con capital, crédito en cuenta (M07), pago (M14) o **mixto**; constancia individual y asiento. | MER-011 | Estándar | O10 | Adoptado (DEC-151; PA-INS-11) | La suma de asignaciones = importe aprobado para retornos; cada asociado tiene una constancia. |
+| RF-INS-065 | Tratamiento de **retornos de egresados o no localizables** (a pagar, a reserva, prescripción configurable). | MER-011 | Extensión | O10 | Adoptado (DEC-151; PA-INS-11) | Los retornos no cobrados quedan en una cuenta de pasivo identificada por asociado. |
 | RF-INS-066 | **Informe de distribución** por asociado, servicio y destino. | MER-011 | Estándar | O10 | Adoptado | El informe concilia con el asiento de distribución. |
 
 ### 5.5 Órganos sociales y mandatos
@@ -1563,7 +1563,8 @@ Tipos de evento renombrados a la convención `<mod>.<agregado>.<hecho>` (residua
 | PRM-INS-014 | `ins.capital.autoCapitalization` | Bool | tenant | true si hay rubros | Capitalización automática desde comprobantes. | 2736 (inverso) |
 | PRM-INS-015 | `ins.capital.subscriptionMoment` | Enum `admission`/`serviceActivation`/`billing` | tenant | `admission` | Momento de la suscripción. | 2636, 73 |
 | PRM-INS-016 | `ins.capital.integrationMoment` | Enum `payment`/`billing` | tenant | `payment` | Momento de la integración. | 2916 |
-| PRM-INS-017 | `ins.capital.billingMode` | Enum `inServiceInvoice`/`ownDocument`/`none` | tenant | `inServiceInvoice` | Cómo se cobra la cuota social (DEC-061: renglón identificado en la factura del servicio con auxiliar separado y leyenda; antes PA-INS-02). | — (BASE §97.7) |
+| PRM-INS-017 | `ins.capital.billingMode` | Enum `ownDocument`/`ownDocumentGrouped`/`inServiceInvoice`/`none` | tenant | `ownDocumentGrouped` (DEC-149) | Documento propio; agrupación con cargos no regulados; sin LSP (DEC-149). `inServiceInvoice` solo no regulados. | — (BASE §97.7) |
+| PRM-INS-059 | `ins.capital.subscriptionScope` | Enum `perConnection`/`perAccountOnce` | tenant (override cuenta) | `perConnection` | Alcance del capital suscripto según estatuto (DEC-148). | — |
 | PRM-INS-018 | `ins.capital.reviewWindowDays` | Int | tenant | 20 | Antigüedad a partir de la cual JOB-INS-02 revisa movimientos. | 2855 |
 | PRM-INS-019 | `ins.capital.debtThreshold` | Decimal | tenant | 0 | Deuda de capital tolerada para el padrón. | 2606 |
 | PRM-INS-020 | `ins.roster.capitalDebtAsOf` | Enum `meetingDate`/`cutoffDate`/`fixedDate` | asamblea | `cutoffDate` | Fecha a la que se mide la deuda de capital. | 2429 |
@@ -1587,7 +1588,7 @@ Tipos de evento renombrados a la convención `<mod>.<agregado>.<hecho>` (residua
 | PRM-INS-038 | `ins.fees.prorationRule` | Enum `days`/`fullMonth`/`none` | tenant | `days` | Prorrateo de honorarios. | — |
 | PRM-INS-039 | `ins.capital.minInitialIntegrationPct` | Decimal | tenant | 5 | Integración mínima al suscribir. | — |
 | PRM-INS-040 | `ins.capital.maxIntegrationYears` | Int | tenant | 5 | Plazo máximo de integración. | — |
-| PRM-INS-041 | `ins.assembly.delegatesThreshold` | Int | tenant | 5000 | Umbral que activa la alerta de asambleas de distrito. | — |
+| PRM-INS-041 | `ins.assembly.delegatesThreshold` | Int | tenant | 5000 | Umbral de socios para recomendar distritos y delegados (DEC-150; PA-INS-06). | — |
 | PRM-INS-042 | `ins.surplus.legalReservePct` | Decimal | tenant | 5 | Reserva legal. | — |
 | PRM-INS-043 | `ins.surplus.welfareFundPct` | Decimal | tenant | 5 | Fondo de acción asistencial y laboral. | — |
 | PRM-INS-044 | `ins.surplus.educationFundPct` | Decimal | tenant | 5 | Fondo de educación y capacitación. | — |
@@ -1603,7 +1604,7 @@ Tipos de evento renombrados a la convención `<mod>.<agregado>.<hecho>` (residua
 | PRM-INS-054 | `ins.roster.onlyMembers` | Bool | tenant | true | Solo membresías habilitadas asisten (excluye adherentes, beneficiarios y clientes). | 2430 |
 | PRM-INS-055 | `ins.capital.registrationEnabled` | Bool | tenant | false | Interruptor de la registración de capital desde facturación (O5 si el piloto lo requiere). | — |
 | PRM-INS-056 | `ins.capital.invoiceLegendKey` | Clave dict | tenant | `dict:ins.capitalInvoiceLegend` | Leyenda del renglón de cuota social en la factura. | — |
-| PRM-INS-057 | `ins.assembly.districtsEnabled` | Bool | tenant | false | Habilita asambleas de distrito y delegados (PA-INS-06). | — |
+| PRM-INS-057 | `ins.assembly.districtsEnabled` | Bool | tenant | false | Habilita asambleas de distrito y delegados (DEC-150; PA-INS-06). | — |
 | PRM-INS-058 | `ins.membership.enabled` | Bool | legalEntity | `true` si `legalEntities.legalForm` es `cooperativa`, `mutual` o `asociacionCivil`; `false` si es `sociedad` u `otra` | La entidad admite membresías (asociados o afiliados) propias (RN-INS-053; DEC-096). | — |
 
 Parámetros relevados **no adoptados como parámetro**: V2 32 (doble numeración, Descartado — RN-INS-003); V2 2314 (etiquetas, reemplazado por diccionario — RN-INS-026); V2 2543 (capital al cerrar caja, Reemplazado — RN-INS-017); V2 2608 (padrón versión anterior, Descartado — RN-INS-033); V2 2616 (fecha de asamblea en título, se toma de la reunión — RN-INS-034); V2 2669 (deuda en domicilio, delegado a M01 — RN-INS-049); V2 3193 (cuenta principal de no activos, delegado a M01).
@@ -1730,7 +1731,7 @@ Herramienta: `ExcelImportWizard` / pipeline de T07 con simulación, rechazos con
 | CTR-INS-02 | DFA M24 vs CAT §18 | DFA ubica `SU_ANTIGUE` en institucional; CAT la describe como tabla de sueldos (antigüedad de empleados). | Se asigna a M16; la antigüedad del asociado se calcula en M17. | CAT > DFA en estructura de datos |
 | CTR-INS-03 | CAT `CAPITAL_RES` vs RN-06 §9 | CAT muestra columnas de resumen (suscripto/vendido); RN-06 la usa como reserva/recupero. | Dos conceptos: `capitalReserves` y REP-INS-05. | RN = CAT; se adoptan ambos usos |
 | CTR-INS-04 | BASE §27 ("no confirmado en ProCoop") vs CAT §24 e INV | BASE no confirma asambleas en ProCoop; CAT/INV muestran reuniones, actas y padrón. | Se especifica completo por DEC-007 tomando la evidencia como referencia. | DEC > BASE |
-| CTR-INS-05 | MER-010 / BASE §52 vs BASE §97.7 | Separación estricta de conceptos vs cobro de capital dentro de la factura del servicio. | Renglón identificado y auxiliar separado; modo configurable (PRM-INS-017, DEC-061; antes PA-INS-02). | BASE más reciente (§97.7) |
+| CTR-INS-05 | MER-010 / BASE §52 vs BASE §97.7 | Separación estricta de conceptos vs cobro de capital dentro de la factura del servicio. | Documento propio por defecto; sin mezcla en LSP regulada (DEC-149, PRM-INS-017). | BASE más reciente (§97.7) |
 | CTR-INS-06 | RN-06 §2 vs BASE §3 | ProCoop trata al cliente como "socio no activo"; BASE distingue cliente de asociado. | Cliente sin membresía; sin número de asociado. | BASE > RN |
 | CTR-INS-07 | RN-02/RN-04/RN-05 vs convenciones | ProCoop borra físicamente `CAPITAL` al anular. | Contramovimientos; nunca borrar. | DEC/convenciones > RN |
 | CTR-INS-08 | RN-06 §5 (`ModificacionEspecial_Socio`) vs AGR-003/AGR-010 | Edición directa de números y bajas. | Renumeración controlada y reingreso como evento. | AGR > RN |
@@ -1752,8 +1753,9 @@ Herramienta: `ExcelImportWizard` / pipeline de T07 con simulación, rechazos con
 - A) **(Recomendada)** En la afiliación (aprobación del ingreso), con plan de integración en cuotas: refleja el compromiso legal desde el ingreso.
 - B) Al facturar cada cuota: más simple, pero el libro no muestra suscripción completa hasta terminar de facturar.
 - C) Al activar el primer servicio: útil si el ingreso se tramita junto con el servicio, pero desacopla de la aprobación.
-**Impacto si no se responde:** se usa A; el libro de asociados podría diferir del criterio histórico.
-**Bloquea:** RF-INS-034, JOB-INS-01, migración de `CAPITAL`.
+**Impacto:** A; alcance **por conexión** o **monto único por cuenta** (`PRM-INS-059`; **DEC-148**).
+**Bloquea:** RF-INS-032, RF-INS-034, JOB-INS-01, migración de `CAPITAL`.
+**Estado:** Respondida (DEC-148).
 
 ### PA-INS-02 — Cobro de cuotas sociales en la factura del servicio
 
@@ -1763,9 +1765,9 @@ Herramienta: `ExcelImportWizard` / pipeline de T07 con simulación, rechazos con
 - A) **(Recomendada)** En la factura del servicio como renglón identificado, con auxiliar separado y leyenda: aprovecha la cobranza existente.
 - B) Documento propio de capital (no fiscal o fiscal según asesoría): máxima separación, más costo de cobranza.
 - C) Sin cobro periódico (integración al ingreso).
-**Impacto si no se responde:** se usa A; M04/M05 deben soportar renglón capitalizable.
-**Bloquea:** PRM-INS-017, M04/M05 en O5.
-**Estado:** Respondida (DEC-061): opción A, renglón identificado en la factura del servicio con auxiliar separado y leyenda.
+**Impacto:** documento propio, agrupación con cargos no regulados; **excluido de LSP** (**DEC-149**; precisa DEC-061).
+**Bloquea:** PRM-INS-017, M05/M07 en O5.
+**Estado:** Respondida (DEC-061, DEC-149).
 
 ### PA-INS-03 — Ola del capital social
 
@@ -1808,8 +1810,9 @@ Herramienta: `ExcelImportWizard` / pipeline de T07 con simulación, rechazos con
 - A) **(Recomendada)** Modelo de distritos disponible y desactivado por defecto (PRM-INS-057), con alerta por umbral.
 - B) Siempre asamblea directa.
 - C) Siempre por distritos.
-**Impacto si no se responde:** se aplica A.
+**Impacto:** A; recomendado con **>5000 socios** (`PRM-INS-041`; **DEC-150**).
 **Bloquea:** RF-INS-084, RN-INS-038, PAN-INS-29.
+**Estado:** Respondida (DEC-150).
 
 ### PA-INS-07 — Criterios de elegibilidad del padrón
 
@@ -1862,8 +1865,9 @@ Herramienta: `ExcelImportWizard` / pipeline de T07 con simulación, rechazos con
 - A) **(Recomendada)** Capitalización por defecto con opción de crédito en cuenta, definida en cada distribución.
 - B) Pago en efectivo/transferencia.
 - C) Crédito en la próxima factura.
-**Impacto si no se responde:** se aplica A.
-**Bloquea:** RF-INS-064, JOB-INS-07.
+**Impacto:** A; la **asamblea** elige capitalizar (uso servicios con capital), crédito en cuenta, pago o **ambos** (**DEC-151**).
+**Bloquea:** RF-INS-062, RF-INS-064, RF-INS-065, JOB-INS-07.
+**Estado:** Respondida (DEC-151).
 
 ### PA-INS-12 — Nombre del campo que apunta al padrón de asociados (PA 9 del pendiente de cierre)
 
@@ -1918,6 +1922,10 @@ Herramienta: `ExcelImportWizard` / pipeline de T07 con simulación, rechazos con
 | DEC-007 (todo en alcance) | CTR-INS-04 |
 | DEC-095 (10-11-2026; obligaciones propias del tenant, M17 provee la base de capital; aporte A3 de `NucleoTransversal-contraste.md`) | RF-INS-109, RF-INS-053, RN-INS-054, §7.12 `capitalBase`, API-INS-071, EVT-INS-22, REP-INS-21, ESC-INS-25, CTR-INS-15 |
 | DEC-096 (10-11-2026; varias entidades jurídicas por tenant, completa DEC-064; aporte A4 y sección 6 punto 4 de `NucleoTransversal-contraste.md`; `_trabajo/contraste-01-04.md` filas 2.6 y 3.2) | RF-INS-001, 002, 005, 009, 015, 021, 022, 024, 026, 033, 036, 049, 053, 060, 067, 072, 078, 087, 092; RN-INS-002, RN-INS-053; §3 (glosario); §7.1, §7.3 (claves por entidad), §7.6, §7.7, §7.8, §7.10, §7.11, §7.12, §7.13, §7.14, §7.16, §7.17, §7.18, §7.22, §7.23, §7.24, §7.28, §7.30, §7.31, §7.33; §11 (filtro y errores); §12.1 (`legalEntityId` en cada EVT-INS-01 a 22); PRM-INS-003; PA-INS-09; §14 (ámbito `legalEntity`, PRM-INS-058); §15; §19 `SOCIOS`; ESC-INS-23, ESC-INS-24; CTR-INS-14 |
+| DEC-148 Suscripción de capital | RF-INS-032, 034, PRM-INS-059, PA-INS-01 |
+| DEC-149 Cuota social / LSP | RF-INS-040, PRM-INS-017, CTR-INS-05, PA-INS-02; M05 RN-FAC-040 |
+| DEC-150 Distritos | RF-INS-084, PRM-INS-041/057, PA-INS-06 |
+| DEC-151 Retorno excedentes | RF-INS-064, 065, 062, PA-INS-11 |
 | DFA M24 | Todo el anexo; CTR-INS-01, CTR-INS-02 |
 
 ### 22.2 Reglas de negocio ProCoop

@@ -294,7 +294,7 @@ Reglas de permisos: la aprobación de una conciliación y su ejecución nunca la
 | RN-MIG-033 | Resolución de pagos con clave heredada: solo comprobantes impagos; desempate por vencimiento vigente a la fecha de cobro y luego por el más antiguo; si persisten dos candidatos, pago a cuenta con aviso; identificadores como texto o entero de 64 bits. | RN-11 Implicancias 1 (Procoop elige la más reciente aunque esté paga; desborde `Int32`) | Mejorar. | — | — |
 | RN-MIG-034 | Facturas de la migración anterior a ProCoop (`USUARIO = 'MIGRA_SP'` o `= COD_SUM` en LAG) se migran con el alias del código anterior; el criterio de exclusión de ENARGAS se reproduce por marca `legacy.priorMigration = true`. | RN-11 §3 fila 5 | Replicar con mejora. | — | [VERIFICAR] RN-11 §5.5 |
 | RN-MIG-035 | Equipos en comodato (`SERSOC_PRODUCTOS`) se migran como equipos asignados a contrato, con número de serie de `PROD_TRH`; el stock del depósito excluye esas unidades. | CAT §1, §15 | Adoptar. | — | — |
-| RN-MIG-036 | Contabilidad: saldos de apertura del ejercicio en curso + asientos del ejercicio en curso vivos/tipados; ejercicios cerrados como histórico. | DEC-009 | Adoptar. | — | A validar (PA-MIG-09) |
+| RN-MIG-036 | Contabilidad: por defecto saldos de apertura del ejercicio en curso + asientos del ejercicio en curso vivos/tipados; ejercicios cerrados como histórico. Si `PRM-MIG-065 = balancesAtCutoffOnly`, solo saldos de cuentas a la fecha de migración, sin asientos vivos del ejercicio (DEC-160). | DEC-009, DEC-160 | Adoptar. | PRM-MIG-065 | Respondida (DEC-160; PA-MIG-09) |
 | RN-MIG-037 | Sueldos: legajos activos, novedades del período abierto y acumulados del año fiscal y del semestre (SAC, Ganancias, vacaciones) vivos; recibos anteriores históricos tipados. | CAT §18 | Adoptar. | PRM-MIG-013 (meses de recibos tipados, default 24) | — |
 | RN-MIG-038 | Datos sensibles de salud (`AMBULANC`, causas, médicos) se migran cifrados a nivel de campo con acceso restringido. | Ley 25.326 (BASE §98) | Adoptar. | — | A validar (PA-MIG-19) |
 | RN-MIG-039 | Una corrida queda en `loaded` solo si 0 rechazos bloqueantes o todos excluidos explícitamente con aprobación. | BASE CU-31 | Adoptar. | — | — |
@@ -879,7 +879,7 @@ Referencias de §7 sin destino explícito: `migrationProjects.acceptanceActId` �
 | DNI fuera de rango, ceros, repetidos de relleno (ej. `0`, `11111111`) | Reglas | `documentStatus = invalid`, advertencia | No |
 | Persona sin ningún documento (sin tipo y número, CDI ni CUIT/CUIL) (DEC-099) | Ausencia de todos los identificadores en `PERSONAS` y `SOCIOS` (o fila de un maestro de rol sin documento) | `identificationStatus = documentPending` (M01 RN-PER-136); sin control de duplicados por documento, comparación por nombre y domicilio con aviso; issue `PER-DOC-PENDING`; sección propia en el informe de migración; tarea de regularización (RN-MIG-058). No confundir con la fila anterior: un documento presente pero inválido se marca `invalid` y va a saneamiento (PA-MIG-11) | No bloquea la carga; bloquea los comprobantes que exigen documento del receptor (M05 RN-FAC-162) |
 | Tipo de documento inconsistente con número | `DOCUMENT.COD_AFIP` vs largo | Advertencia y propuesta | No |
-| Persona duplicada | Documento normalizado; nombre normalizado + fecha de nacimiento; CUIT | Propuesta de fusión con puntaje; aprobación humana; `legacyIdMap.status = merged` | No |
+| Persona duplicada | Documento normalizado; nombre normalizado + fecha de nacimiento; CUIT | Propuesta de fusión con puntaje; aprobación humana; `legacyIdMap.status = merged`. Carga inicial tolera duplicados tipo+número; tras corte comercial PER rige unicidad DEC-121/DEC-044 | No (hasta corte PER) |
 | Titular duplicado (dos `SOCIOS` misma persona) | `COD_PER` repetido | Se mantienen dos titulares si tienen número de socio distinto y deuda/capital propios; propuesta de unificación como asociado único (M17) | No |
 | Cuenta sin titular | FK `SUMSOC.COD_SOC` huérfana | Rechazo (ejemplo BASE CU-31) | Sí |
 | Servicio sin cuenta o sin categoría | FK huérfanas | Rechazo | Sí |
@@ -1130,6 +1130,7 @@ Todos idempotentes, reanudables y con progreso (Guía §5).
 | PRM-MIG-062 | `mig.sourceLegalName` / `mig.sourceTaxId` | string | tenant | — | Razón social y CUIT registrados en ProCoop (solo verificación) | V2 #518, #519 |
 | PRM-MIG-063 | `mig.housing.terminateDeliveredFullyPaid` | boolean | tenant | `false` | Cerrar como `terminated` el contrato de una vivienda entregada con 100 % facturado y pagado (RN-MIG-052, HUECO-VIV-03) | — |
 | PRM-MIG-064 | `mig.secretScan.extraNamePatterns` | string[] | plataforma | `[]` | Fragmentos de nombre de columna que el escaneo previo trata como credencial además de la lista fija de RN-MIG-013; solo puede **agregar** patrones, nunca quitar los fijos ni desactivar el escaneo ni la búsqueda de números de tarjeta (DEC-103) | — |
+| PRM-MIG-065 | `mig.accounting.depth` | enum `openingAndCurrentYearEntries\|balancesAtCutoffOnly` | tenant | `openingAndCurrentYearEntries` | Profundidad contable en migración: apertura + asientos del ejercicio en curso, o solo saldos a la fecha de corte si el volumen lo exige (DEC-160, PA-MIG-09) | — |
 
 ## 15. Reportes, indicadores y exportaciones
 
@@ -2285,6 +2286,7 @@ Conciliación: elementos prestados = préstamos activos; litros del mes por cont
   - C) Todos los ejercicios — costo alto, valor bajo.
 - **Impacto si no se responde:** se asume A.
 - **Bloquea:** cargador M15, O5/O8.
+- **Estado:** Respondida (DEC-160): opción A; si el volumen de asientos es alto, el tenant puede elegir `PRM-MIG-065 = balancesAtCutoffOnly` (saldos a la fecha de migración).
 
 ### PA-MIG-10 — Deduplicación de personas
 - **Pregunta:** ¿Cómo se unifican personas duplicadas (mismo documento con varios códigos)?

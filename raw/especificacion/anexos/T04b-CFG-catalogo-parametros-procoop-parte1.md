@@ -683,8 +683,9 @@ Nota: el logo de la empresa (citado en RN-09 §3 junto a 518–527 y 709) no fig
   - A) Diferir el interés a la próxima factura por defecto, configurable por canal **(Recomendada)** — es compatible con todas las pasarelas y replica ProCoop.
   - B) Recalcular y cobrar el interés en el momento del pago — más exacto, pero exige importes dinámicos en cada pasarela.
   - C) No cobrar interés en pagos online — incentiva el canal, pero implica pérdida financiera.
-- **Impacto si no se responde:** se asume A.
-- **Bloquea:** PRM-MOR-P1 de 12, M08 y M07 (O5–O6).
+- **Impacto:** A (DEC-051); si se cobra en el acto, **ND por recargos + IVA** (**DEC-136**).
+- **Bloquea:** PRM-COB-059, M08, M05, M07 (O5–O6).
+- **Estado:** Respondida (DEC-051, DEC-136).
 
 ### PA-CFG-P1-05 — Reconexión automática al pagar
 - **Pregunta:** ¿Se reconectan automáticamente los servicios suspendidos por deuda cuando se confirma el pago?

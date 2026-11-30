@@ -160,7 +160,7 @@ Reglas: denegación por defecto; alcance por servicio obligatorio para contratos
 | RF-CAT-018 | Configurar los requisitos de alta del contrato: domicilio del servicio, fecha de alta (salvo servicio técnico), categoría, cantidad/dispositivos, matrícula, designación catastral, inmueble, actividad, clase, zona/sector/recorrido, dispositivo, factibilidad previa, garante, profesional/certificado, referencia, zona, propiedades, grupo contable; cada requisito con modo `noExigir`/`advertir`/`exigir`. | RN-06 §3.2, V2 213, 319, 343, 2050, 2343, 2462, 2529, 2738 | Núcleo | O2 | Adoptado | Con factibilidad en `exigir`, el alta sin factibilidad aprobada se rechaza con mensaje. |
 | RF-CAT-019 | Marcar si el servicio es técnico (altas, bajas, reconexiones y cambios por orden de trabajo), si genera OT automáticamente al guardar, si consulta dar baja administrativa al generar OT de desconexión y qué tipo de operación técnica corresponde a cada evento (alta, baja, reconexión, cambio de categoría, transferencia, cambio de estado). | RN-06 §3.3, §4.2, §6, V2 332, 2330, 3194 | Núcleo | O2 | Adoptado | En INT técnico, aprobar el alta crea pedido de instalación a TEC y el contrato queda Pendiente de instalación. |
 | RF-CAT-020 | Configurar grupo de facturación por defecto del servicio y su herencia en altas automáticas; el valor "sin grupo" es inválido. | RN-06 §3.2 paso 5, §3.5, §11 | Núcleo | O2 | Adoptado | Un contrato sin grupo de facturación no puede pasar a Activo. |
-| RF-CAT-117 | **Marca de liquidación como servicio público** (DEC-093): declarar por servicio si liquida como servicio público ante ARCA (`tenantServices.profile.billing.publicServiceSettlement`, bool, default `false`; ex `SERVICIO.LIQ_AFIP`, que en ProCoop vale 1 cuando el servicio liquida LQSP; etiqueta `dict:cat.service.publicServiceSettlement`). Es un cambio de tipo `fiscal` de la versión de configuración (`serviceConfigVersions.changeKinds`), lo edita el responsable fiscal/contable (`cat.conceptos.configurarFiscal`) y su aprobación sigue `cat.versiones.aprobar`. M02 solo declara la marca: M05 la lee para asignar la clase de comprobante de cada renglón y separar la LQSP de la factura común (RN-FAC-040, RF-FAC-028, RF-FAC-067), M06 la usa para determinar la clase (RF-FIS-076), validar la autorización CESP vigente (RF-FIS-072) y avisar si no hay CESP activos (RF-FIS-074). Internet, telefonía, TV, sepelio y servicios sociales no se marcan (recomendación de PA-FIS-23); los conceptos accesorios admitidos dentro de la LQSP no se marcan aquí sino en `conceptFiscalCases.publicServiceAccessory` de M06. | DEC-093; RN-02 §3.2 (`GetComprobanteOperacion`), `ValidarCESP`; RN-06 `Get_LiquidaServiciosPublicos`; CAT `SERVICIO.LIQ_AFIP` | Núcleo | O4 | Adoptado | Energía con la marca en `true` e internet con `false` en el mismo grupo de facturación generan una LQSP y una factura común (M05). Publicar la marca sin el permiso fiscal devuelve 403. La migración de un `SERVICIO` con `LIQ_AFIP = 1` deja la marca en `true`. |
+| RF-CAT-117 | **Marca de liquidación como servicio público** (DEC-093): declarar por servicio si liquida como servicio público ante ARCA (`tenantServices.profile.billing.publicServiceSettlement`, bool, default `false`; ex `SERVICIO.LIQ_AFIP`, que en ProCoop vale 1 cuando el servicio liquida LQSP; etiqueta `dict:cat.service.publicServiceSettlement`). Es un cambio de tipo `fiscal` de la versión de configuración (`serviceConfigVersions.changeKinds`), lo edita el responsable fiscal/contable (`cat.conceptos.configurarFiscal`) y su aprobación sigue `cat.versiones.aprobar`. M02 solo declara la marca: M05 la lee para asignar la clase de comprobante de cada renglón y separar la LQSP de la factura común (RN-FAC-040, RF-FAC-028, RF-FAC-067), M06 la usa para determinar la clase (RF-FIS-076), validar la autorización CESP vigente (RF-FIS-072) y avisar si no hay CESP activos (RF-FIS-074). La marca aplica a energía eléctrica, agua y **gas natural** por red (DEC-152, PA-FIS-02). Internet, telefonía, TV, sepelio y servicios sociales no se marcan; los conceptos accesorios admitidos dentro de la LQSP no se marcan aquí sino en `conceptFiscalCases` de M06 (`publicServiceAccessory`, `accessoryLegalBasis`, `accessoryDisplayOrder`; DEC-153). | DEC-093, DEC-152; RN-02 §3.2 (`GetComprobanteOperacion`), `ValidarCESP`; RN-06 `Get_LiquidaServiciosPublicos`; CAT `SERVICIO.LIQ_AFIP` | Núcleo | O4 | Adoptado | Energía con la marca en `true` e internet con `false` en el mismo grupo de facturación generan una LQSP y una factura común (M05). Publicar la marca sin el permiso fiscal devuelve 403. La migración de un `SERVICIO` con `LIQ_AFIP = 1` deja la marca en `true`. |
 | RF-CAT-021 | Declarar para servicios medidos: medidor registrado en stock, lectura inicial al conectar, facturar sin consumo (cobrar cargo fijo), servicio relacionado cuyo consumo se usa (ej. cloaca sobre agua) y modo de división de consumo; la ejecución pertenece a MED/TAR. | RN-06 §3.3, RN-01 §2, V2 2701, 3143 | Estándar | O7 | Adoptado | CLO configurado con servicio relacionado AG; TAR toma lecturas de AG de la misma cuenta. |
 | RF-CAT-022 | Declarar si el servicio admite adherentes y/o beneficiarios, exclusiones de cómputo (menores del último año, mayores, personas con discapacidad, jubilados), carencia, recategorización por edad del titular y si se exige adherente titular. **Alcance tras HUECO-TRV-01:** M02 conserva solo el atributo "admite miembros" (`members.allowsAdherents`, `members.allowsBeneficiaries`); exclusiones, carencia, recategorización y adherente titular: Reemplazado por PRM-SOC-001 a PRM-SOC-013 y RF-SOC-001, RF-SOC-005, RF-SOC-012 (M18, HUECO-TRV-01). | RN-01 §9, RN-06 §10, CAT `SERVICIO` (ADHER, BENEF, MENORES, MAYORES, DISCAPA, JUBILAD), `SERVICIO_EXTRAS.CARENCIA`, V2 109 | Estándar | O10 | Adoptado | Un sepelio con carencia 6 meses muestra la fecha de inicio de cobertura de cada adherente. |
 | RF-CAT-023 | Configurar el estado operativo por defecto que asume el contrato en cada evento: alta, baja, reconexión, cambio de medidor, transferencia, desconectado, y selección automática del estado principal al dar de alta. | CAT `SERVICIO_EXTRAS` (COD_EST_*), V2 2435 | Núcleo | O2 | Adoptado | Al confirmar la instalación el contrato toma el estado operativo configurado para "alta". |
@@ -241,7 +241,7 @@ Reglas: denegación por defecto; alcance por servicio obligatorio para contratos
 | RF-CAT-073 | Ejecutar las validaciones de alta configuradas (sección 6, RN-CAT-020..031) devolviendo todos los errores y advertencias juntos. | RN-06 §3.2 | Núcleo | O2 | Adoptado | Un alta con tres faltantes devuelve los tres en un único problem+json. |
 | RF-CAT-074 | Controlar matrícula única por servicio entre contratos no dados de baja salvo parámetro, y generar matrícula automática cuando el servicio lo indique. | RN-06 §3.2 paso 3, V2 2250 | Estándar | O2 | Adoptado | Con unicidad activa, repetir la matrícula ELE-0001 devuelve 409. |
 | RF-CAT-075 | Impedir que un asociado tenga más de un contrato del mismo servicio en categoría social cuando el parámetro lo indique, usando la marca explícita `isSocial` de la categoría. | RN-06 §3.2 paso 9, V2 2740 | Estándar | O7 | Adoptado | El segundo contrato social ELE del mismo titular se rechaza o se recategoriza según la regla de prioridad. |
-| RF-CAT-076 | Advertir (o exigir autorización) si existen deudas, vencidas o totales, en otras cuentas con el mismo domicilio o la misma parcela catastral al dar de alta o cambiar el titular. | RN-06 §3.1, V2 2482, 2668, 2669 | Estándar | O2 | Adoptado (DEC-029; PA-CAT-12) | El alta muestra advertencia y registra quién continuó. |
+| RF-CAT-076 | Advertir (o exigir autorización) si existen deudas, vencidas o totales, en otras cuentas con el mismo domicilio o la misma parcela catastral al dar de alta o cambiar el titular. En **electricidad** y **gas natural por red** no bloquea alta ni conexión por deuda ajena (ERSeP/ENRE; DEC-140). | RN-06 §3.1, V2 2482, 2668, 2669 | Estándar | O2 | Adoptado (DEC-029, DEC-140; PA-CAT-12) | El alta muestra advertencia y registra quién continuó. |
 | RF-CAT-077 | Configurar si se permiten contratos para titulares no activos o dados de baja. | V2 734, 741 | Estándar | O2 | Adoptado | Con el parámetro activo, un titular dado de baja no puede recibir un contrato nuevo. |
 | RF-CAT-078 | Configurar si se permiten contratos iguales (mismo servicio) medidos o no medidos en una misma cuenta. | V2 2269, 2715 | Estándar | O2 | Adoptado (DEC-028; PA-CAT-11) | Por defecto INT admite dos contratos en la misma cuenta; ELE no admite dos en el mismo punto de suministro. |
 | RF-CAT-079 | Registrar equipos asignados al contrato en comodato: producto, unidad serializada (STK), depósito, fecha de entrega, fecha de devolución prevista, fecha devuelto, precio de referencia, observaciones, constancia firmada; bandeja de equipos pendientes de devolución al dar de baja. | CAT `SERSOC_PRODUCTOS`, INV abm_Sersoc_Productos, BASE §74, §86 | Núcleo | O3 | Adoptado | Dar de baja INT con ONT no devuelta crea pendiente de retiro y no bloquea la baja comercial. |
@@ -328,7 +328,7 @@ Reglas: denegación por defecto; alcance por servicio obligatorio para contratos
 | RN-CAT-027 | Garante: si el servicio lo exige, bloquea siempre. | RN-06 §3.2 paso 8. | Replicar. | PRM-CAT-014 | — |
 | RN-CAT-028 | Tarifa social única: un titular no puede tener más de un contrato social del mismo servicio; si el proceso de segmentación encuentra varios, prioriza jubilado, luego cuenta principal, luego el contrato más antiguo. | RN-06 §3.2 paso 9, §6 (V2 2740). | Replicar. | PRM-CAT-030 | — |
 | RN-CAT-029 | Certificado de instalador: según parámetro no exigir/advertir/exigir; si se informa número, se exigen profesional y fecha salvo parámetro. El nivel lo fija M10 al cerrar la OT de instalación (PRM-TEC-043); CAT lo lee y no lo redefine (HUE-ELE-04). | V2 2343, 2529. | Replicar. | PRM-CAT-015 (lectura derivada de PRM-TEC-043, HUE-ELE-04), 016 | — |
-| RN-CAT-030 | Deuda en domicilio/parcela: buscar otras cuentas con el mismo domicilio (calle, número, barrio, localidad, piso, departamento, edificio) o misma nomenclatura; según parámetro, total o vencida; resultado advertencia (por defecto) o autorización de supervisor; nunca traslada deuda. | RN-06 §3.1, V2 2482, 2668, 2669. | Mejorar (BASE §1/§89). | PRM-CAT-017, 018 | — |
+| RN-CAT-030 | Deuda en domicilio/parcela: buscar otras cuentas con el mismo domicilio (calle, número, barrio, localidad, piso, departamento, edificio) o misma nomenclatura; según parámetro, total o vencida; resultado advertencia (por defecto) o autorización de supervisor; nunca traslada deuda. **Medida de cobranza**, no impedimento de conexión en ELE y gas natural por red (DEC-140). | RN-06 §3.1, V2 2482, 2668, 2669. | Mejorar (BASE §1/§89). | PRM-CAT-017, 018 | — |
 | RN-CAT-031 | Titular no activo / dado de baja: según parámetro se impide el alta. | V2 734, 741. | Replicar. | PRM-CAT-019 | — |
 | RN-CAT-032 | Dos contratos iguales en la misma cuenta: según parámetro por servicio (medidos/no medidos). | V2 2269, 2715. | Replicar con default distinto (PA-CAT-11). | PRM-CAT-021, 022 | — |
 | RN-CAT-033 | Guardado del contrato es transaccional con: creación del pedido de OT (servicio técnico), movimiento de stock del medidor/equipo trazable (vía STK), orden de telemedición (vía MED), extras, adherentes, beneficiarios y datos de dominio; todo efecto externo se publica por outbox. | RN-06 §3.4 (una transacción, `UPDATE` directos). | Mejorar (DEC-003 outbox). | — | — |
@@ -510,7 +510,7 @@ Cada ficha es la **plantilla de capacidad** que la plataforma ofrece (`serviceCa
 | Unidad central | Suministro/medidor/modalidad. |
 | Régimen y autoridad | ENReGE (funciones federales ex ENARGAS/ENRE) [ESP13]; subdistribuidor autorizado [ESP14]; distribuidora de referencia (ej. Ecogas: primera alta con aprobación técnica, reglamento de medición y corrección) [ESP22–ESP23]; derechos del usuario [ESP24]. |
 | Perfil / cálculo | Perfil "Otros medidos"; tipo 3 (corrección por factor calórico y tramas). |
-| Variante envasado (DEC-082) | Gas envasado (garrafas y cilindros) en alcance como variante "envasado" del servicio GAS: venta con stock de M13 y entrega de M10, sin medidor, sin corrección de volumen ni DDJJ de artefactos; tipo de cálculo por cantidad; habilitable por tenant con PRM-CAT-112 (PA-CAT-17 respondida, HUE-GAS-02). En red natural y propano por red la corrección de volumen la aplica M04 (DEC-085). |
+| Variante envasado (DEC-082, DEC-141, DEC-143) | **Venta de productos** (M13/M11), no servicio conectado: garrafas y cilindros sin medidor, sin corrección ni DDJJ; entrega M10 (`bottledGasDelivery`); puede **asociarse al suministro** para cuenta corriente por remito. Variante de catálogo GAS habilitable con PRM-CAT-112. En red natural y propano por red la corrección la aplica M04 (DEC-085). |
 | Atributos de dominio | Tipo de gas y modalidad (red natural / propano por red / envasado — PA-CAT-13; variante envasado según PA-CAT-17, HUE-GAS-02), condición de subdistribución, distribuidora de referencia, zona (zona fría), categoría y grupo con código regulatorio, legajo técnico (referencia TEC), matriculado interviniente, aprobación de instalación, DDJJ de artefactos con potencia en kcal/h (sección 7.21, plantilla PRM-CAT-110, HUE-GAS-01), estado de beneficio por zona. |
 | Estados propios | `reactivationPending` obligatorio tras suspensión con revisión técnica: "Rehabilitación en trámite" hasta inspección; el pago no acredita instalación segura (BASE §89). |
 | Hito de alta / salida | Alta: aprobación técnica/habilitación y colocación del medidor. Salida: baja con lectura final, estado técnico, documentación. |
@@ -1619,7 +1619,7 @@ Todas las integraciones usan el marco T06 (conector, credencial en bóveda, idem
 | PRM-CAT-014 | `cat.req.guarantor` | bool | servicio | false | Exige garante. | RN-06 §3.2 |
 | PRM-CAT-015 | `cat.req.installerCertificate` | enum `none/warn/require` | servicio | none (require GAS); `require` en ELE con jurisdicción Córdoba (Ley 10281) | **Lectura derivada de PRM-TEC-043 `workOrder.close.installerCertificate` (dueño M10, HUE-ELE-04)**; CAT no lo edita. Texto original: Exige número de certificado de instalador. | 2343 |
 | PRM-CAT-016 | `cat.req.installerProfessionalAndDate` | bool | servicio | true | Si hay número de certificado, exige profesional y fecha. | 2529 |
-| PRM-CAT-017 | `cat.req.addressDebtCheck` | enum `none/warn/supervisor` | servicio | warn | Control de deuda en el domicilio del servicio (PA-CAT-12). | 2482, 2668 |
+| PRM-CAT-017 | `cat.req.addressDebtCheck` | enum `none/warn/supervisor` | servicio | warn | Deuda en domicilio (PA-CAT-12; DEC-029). En ELE y gas natural por red `supervisor` no equivale a bloqueo de conexión (DEC-140). | 2482, 2668 |
 | PRM-CAT-018 | `cat.req.addressDebtScope` | enum `sameService/allServices` | servicio | sameService | Universo de deuda consultada. | 2669 |
 | PRM-CAT-019 | `cat.req.activeHolder` | bool | tenant | true | Impide alta a titular no activo/dado de baja. | 734, 741 |
 | PRM-CAT-020 | `cat.supplyCode.allowDuplicate` | bool | servicio | false | Permite matrícula duplicada (si no es automática). | 2250 |
@@ -1676,7 +1676,7 @@ Todas las integraciones usan el marco T06 (conector, credencial en bóveda, idem
 | PRM-CAT-095 | `cat.tv.decodersPerContract` | int | plan (TV) | 1 | Decodificadores incluidos. | 2708 |
 | PRM-CAT-096 | `cat.affidavit.requireBeforeActivation` (alias aceptado: `cat.gas.requireApplianceAffidavit`) | bool | servicio (GAS, ELE y los que tengan plantilla PRM-CAT-110) | true en GAS; false en ELE | DDJJ de artefactos obligatoria antes de habilitar; generalizado a todo servicio con plantilla de DDJJ por HUE-GAS-01. Texto original: clave `cat.gas.requireApplianceAffidavit`, ámbito servicio (GAS). | 44, 59, 75, 109 |
 | PRM-CAT-097 | `cat.cem.plotRequired` | bool | servicio (CEM) | true | Parcela/nicho obligatorio. | 3152 |
-| PRM-CAT-098 | `cat.voluntarySuspension.enabled` | bool | servicio | false | Admite suspensión voluntaria (PA-CAT-14). | — |
+| PRM-CAT-098 | `cat.voluntarySuspension.enabled` | bool | servicio | false | Suspensión voluntaria (PA-CAT-14, DEC-031). En EE/gas red/agua, si mantiene **conexión**, el cargo fijo continúa (DEC-142). | — |
 | PRM-CAT-099 | `cat.voluntarySuspension.maxDays` | int | servicio | 90 | Duración máxima. | — |
 | PRM-CAT-100 | `cat.plan.changeEffective` | enum `immediate/nextCycle/date` | servicio | nextCycle | Fecha efectiva de cambio de plan (PA-CAT-15). | — |
 | PRM-CAT-101 | `cat.plan.minStayMonths` | int | plan | 0 | Permanencia mínima (si la normativa lo permite; nunca bloquea la baja). | — |
@@ -1690,7 +1690,7 @@ Todas las integraciones usan el marco T06 (conector, credencial en bóveda, idem
 | PRM-CAT-109 | `cat.contract.observationsMaxLength` | int | tenant | 2000 | Longitud de observaciones (texto libre sin datos sensibles). | 3108 |
 | PRM-CAT-110 | `cat.affidavit.template` | ref plantilla (`gasAppliances` / `electricAppliances` / `electricAppliancesAndVehicles` / ninguna) | servicio | `gasAppliances` en GAS; `electricAppliancesAndVehicles` en ELE; ninguna en el resto | Plantilla de DDJJ del servicio que M19 usa para armar el formulario (RF-CAT-095, RF-POR-069): campos, unidad de potencia (kcal/h en GAS, W en artefactos eléctricos, kW en cargadores de vehículos eléctricos) y obligatoriedad (HUE-GAS-01). | 44, 59, 75 |
 | PRM-CAT-111 | `cat.alu.billingModel` | enum `accessoryContract/taxRuleOnEle` | tenant | `accessoryContract` | Criterio de cobro del alumbrado: contrato ALU accesorio tipo 6 vinculado al ELE, o regla de tipo impuesto `tasa_alumbrado` de M04 sobre el ELE (RF-TAR-057). RN-CAT-076 impide ambos sobre el mismo ELE (HUE-ALU-02). | — |
-| PRM-CAT-112 | `cat.gas.bottledVariantEnabled` | bool | tenant | false | Habilita la variante gas envasado como venta con stock (M13) y entrega (M10), sin medidor ni corrección (PA-CAT-17, HUE-GAS-02). | — |
+| PRM-CAT-112 | `cat.gas.bottledVariantEnabled` | bool | tenant | false | Habilita venta de gas envasado como **producto** (M13) con entrega (M10); etiqueta GAS «envasado» para enrutamiento (DEC-082, DEC-143). | — |
 | PRM-CAT-113 | `cat.tic.mailAndSmsEnabled` | enum `none/mail/sms/both` | tenant | `none` | Habilita correo electrónico y pack SMS como servicios de M02 con aprovisionamiento por T06 y cupo/consumo (PA-CAT-19, HUECO-OTR-03). | — |
 
 Parámetros V2 delegados (no se definen aquí): 340, 337 (PER, titularidad y cuentas); 3112, 3113 (MOR, reconexión automática y cargos); 2464, 2540, 2750, 3148 (MED, lecturas y medidores); 2443, 2787 (FAC/TAR, facturación de conceptos); 2395, 2679 (VEN/STK, venta de productos); 3116, 3170, 3034, 2713, 2264 (INT/T06, integraciones); 2399 (TEC, OT); 413-419 y 2527 (SOC, servicios sociales y donantes, solo filtro administrativo CTR-CAT-20); 73, 2636 (INS, capital social). 2286 se descarta (dependía del borrado físico en transferencias).
@@ -2053,9 +2053,9 @@ La precarga se ejecuta con `pnpm seed:demo` por tenant y es idempotente por cód
   - A) **(Recomendada)** Advertencia por defecto; el tenant puede exigir autorización de supervisor; nunca bloqueo automático ni traslado de deuda.
   - B) Bloqueo configurable.
   - C) Sin control.
-- **Impacto si no se responde:** se aplica A (PRM-CAT-017).
+- **Impacto:** A; medida de cobranza; en ELE y gas natural por red sin bloqueo de conexión (ERSeP/ENRE; **DEC-140**).
 - **Bloquea:** RN-CAT-030, RF-CAT-076.
-- **Estado:** Respondida (DEC-029): opción A, advertencia con autorización opcional; nunca bloqueo ni traslado de deuda.
+- **Estado:** Respondida (DEC-029, DEC-140).
 
 ### PA-CAT-13 — Modalidades de gas
 
@@ -2065,9 +2065,9 @@ La precarga se ejecuta con `pnpm seed:demo` por tenant y es idempotente por cód
   - A) **(Recomendada)** Variantes de la capacidad GAS (red natural, propano por red, envasado) habilitables por tenant con perfil propio.
   - B) Solo gas natural por red.
   - C) Capacidades separadas por modalidad.
-- **Impacto si no se responde:** se aplica A.
+- **Impacto:** A; envasado = venta de productos, asociable a suministro para CC por remito (**DEC-141**).
 - **Bloquea:** ficha 6.C.7.
-- **Estado:** Respondida (DEC-030): opción A, red natural, propano por red y envasado, habilitables por tenant; el envasado se detalla en PA-CAT-17 (DEC-082).
+- **Estado:** Respondida (DEC-030, DEC-141); envasado en PA-CAT-17 (DEC-082, DEC-143).
 
 ### PA-CAT-14 — Suspensión voluntaria
 
@@ -2076,9 +2076,9 @@ La precarga se ejecuta con `pnpm seed:demo` por tenant y es idempotente por cód
   - A) **(Recomendada)** Configurable por servicio, deshabilitada por defecto; con duración máxima y efecto sobre cargos definidos en TAR.
   - B) Habilitada por defecto en todos los servicios.
   - C) No se ofrece.
-- **Impacto si no se responde:** se aplica A (PRM-CAT-098/099).
-- **Bloquea:** T08 motivo `voluntary`, JOB-CAT-08.
-- **Estado:** Respondida (DEC-031): opción A, configurable por servicio y deshabilitada por defecto.
+- **Impacto:** A; en EE/gas red/agua cargo fijo en modo conexión; baja total exige requisitos completos al reconectar (**DEC-142**).
+- **Bloquea:** T08 motivo `voluntary`, JOB-CAT-08, M04/M08 cargos.
+- **Estado:** Respondida (DEC-031, DEC-142).
 
 ### PA-CAT-15 — Fecha efectiva del cambio de plan
 
@@ -2112,7 +2112,8 @@ La precarga se ejecuta con `pnpm seed:demo` por tenant y es idempotente por cód
   - B) Fuera de alcance hasta que un tenant lo pida.
 - **Impacto si no se responde:** se aplica A con PRM-CAT-112 = false.
 - **Bloquea:** ficha 6.C.7 (modalidad envasado), PRM-CAT-112.
-- **Estado:** Respondida (DEC-082): opción A, el gas envasado entra en el alcance como variante "envasado" del servicio GAS (venta con stock de M13 y entrega de M10, sin medidor ni corrección de volumen), habilitable por tenant. Estado anterior: "Asumida la recomendada (DEC-072) salvo respuesta del solicitante".
+- **Impacto:** venta de **producto según stock**; no servicio tarifario regulado; variante GAS como enrutamiento (**DEC-143**).
+- **Estado:** Respondida (DEC-082, DEC-143).
 
 ### PA-CAT-18 — Conceptos de terceros sin servicio propio
 
@@ -2236,6 +2237,10 @@ La precarga se ejecuta con `pnpm seed:demo` por tenant y es idempotente por cód
 | DEC-071 / DEC-086 (adherentes y beneficiarios en M18) | 7.22, §19.1 `ADHSOC`/`BENSOC`, `tenantServices.registrations` |
 | DEC-073 (fichas verticales T12) | 6.C (cada ficha de dominio es el punto de partida de su ficha en T12) |
 | DEC-082 (gas envasado) | PA-CAT-17, 6.C.7, PRM-CAT-112 |
+| DEC-140 Deuda domicilio / ERSeP-ENRE | RN-CAT-030, RF-CAT-076, PA-CAT-12 |
+| DEC-141 Envasado como producto | 6.C.7, PA-CAT-13 |
+| DEC-142 Suspensión y cargo fijo | PRM-CAT-098, PA-CAT-14 |
+| DEC-143 Gas envasado = producto | PRM-CAT-112, PA-CAT-17 |
 | DEC-083 (conceptos de terceros con contrato propio) | PA-CAT-18, 6.C.15, §19.1 `CLASESER` |
 | DEC-084 (correo y pack SMS) | PA-CAT-19, RF-CAT-100, 6.C.17, PRM-CAT-113 |
 | T05 CTR-DAT-26, 30, 32, 58, 59, 66, 67 | §7 (nota de nombres canónicos), 7.18, 7.20, 7.22, 7.23 |

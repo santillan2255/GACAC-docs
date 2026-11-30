@@ -220,7 +220,7 @@ Reglas de permisos: (a) el alcance efectivo es la unión de alcances del rol y d
 | RF-CRM-064 | Conservar fecha solicitada y fecha efectiva, sin presumir que coinciden. | BASE §48, §53 | Núcleo | O2 | Informado | La fecha efectiva solo se completa con el evento del módulo ejecutor. |
 | RF-CRM-065 | Solicitar no equivale a ejecutar: cada efecto se pide por comando tipado al módulo dueño y el caso refleja su resultado. | BASE §48; AGR-002 | Núcleo | O2 | Informado | Cerrar un caso con comando pendiente exige decisión explícita; ningún endpoint CRM modifica contratos ni deuda. |
 | RF-CRM-066 | Recepción pública de bajas sin registro previo ni trámites obstructivos, para los servicios alcanzados; constancia con código identificador por el mismo medio dentro de 24 horas. Habilitada en Internet, TV y telefonía; configurable en otros servicios (DEC-057). | BASE §48, §52.3 (Res. 316/2018, art. 10 ter Ley 24.240), §53, §57; DEC-057 | Núcleo | O2 | Adoptado (DEC-057) | El formulario público crea el caso y emite el código en el acto; un job garantiza el envío en ≤ 24 h y alerta si falla. |
-| RF-CRM-067 | La baja no genera cargo por solicitarla y no se supedita a pagar deuda, registrarse ni aceptar cargos. | BASE §52.3, §53 | Núcleo | O2 | Informado | El flujo de baja no tiene paso de pago; la deuda se informa sin bloquear. |
+| RF-CRM-067 | La baja no genera cargo por solicitarla y no se supedita a pagar deuda, registrarse ni aceptar cargos. | BASE §52.3, §53; DEC-161 | Núcleo | O2 | Adoptado (DEC-057, DEC-161) | El flujo de baja no tiene paso de pago; la deuda se consulta antes de ejecutar y se informa; en servicios obligatorios (DEC-057) no bloquea la ejecución. |
 | RF-CRM-068 | Solicitud de suspensión temporal con duración, motivo, fecha solicitada y condiciones habilitadas del contrato. | BASE §53 CIC-002, CU-CIC-01 | Estándar | O3 | Informado | Solo se ofrecen modalidades habilitadas para el servicio; se registra la aceptación de condiciones. |
 | RF-CRM-069 | Solicitud de reactivación con verificación de estado, reglas y necesidad de intervención técnica. | BASE §53 CIC-003, CU-CIC-01 | Estándar | O6 | Informado | El caso no informa "reactivado" hasta recibir el evento de M02/M08. |
 | RF-CRM-070 | Modalidades con y sin costo solo si están habilitadas y validadas para el servicio y jurisdicción, con aceptación de condiciones conservada. | BASE §53 CIC-004, §52.3 | Estándar | O3 | Informado | Una regla de costo sin marca de validación no se ofrece en producción. |
@@ -412,14 +412,14 @@ Reglas de permisos: (a) el alcance efectivo es la unión de alcances del rol y d
 | RN-CRM-005 | El socio solo opera sobre personas/cuentas/servicios que tiene autorizados; si elige una ajena se deniega; si no sabe cuál, el caso queda "cuenta a identificar". | — | Nuevo (CU-CRM-01) | — | — |
 | RN-CRM-006 | Una solicitud de alta puede no tener cuenta ni contrato; nunca se inventa un identificador. | Factibilidad crea `PERSONAS` en el momento (RN-07 §3.1) | Mejorar: se registra persona provisoria o datos del solicitante y servicio solicitado (BASE §47, §48) | — | — |
 | RN-CRM-007 | La solicitud de baja no genera cargo, no exige registro previo, pago de deuda ni aceptación de cargos; la deuda se informa aparte. | — | Nuevo (BASE §52.3, Ley 24.240 art. 10 quáter) | PRM-CRM-030 | — |
-| RN-CRM-008 | Para servicios alcanzados (Res. 316/2018, ej. Internet) la baja debe poder iniciarse por un botón visible y público; se informa código identificador por el mismo medio dentro de 24 h; si la contratación fue electrónica/telefónica, la rescisión se admite por el mismo medio con constancia en 72 h. | — | Nuevo (BASE §52.3) | PRM-CRM-030, PRM-CRM-031, PRM-CRM-032 | Validar servicios alcanzados por jurisdicción (PA-CRM-15) |
+| RN-CRM-008 | Para servicios alcanzados (Res. 316/2018, ej. Internet) la baja debe poder iniciarse por un botón visible y público; se informa código identificador por el mismo medio dentro de 24 h; si la contratación fue electrónica/telefónica, la rescisión se admite por el mismo medio con constancia en 72 h. | — | Nuevo (BASE §52.3) | PRM-CRM-030, PRM-CRM-031, PRM-CRM-032 | Adoptado (DEC-057, DEC-161) |
 | RN-CRM-009 | Recibir una solicitud pública no habilita a divulgar datos privados: la consulta pública del caso solo muestra estado y fechas. | — | Nuevo (BASE §48, §52.3) | — | — |
 | RN-CRM-010 | La baja de un servicio no produce baja de asociado ni devolución de capital, y viceversa. | Baja de socio impedida con servicios activos salvo V2 340 (RN-06 §5) | Mantener la separación (AGR-029, BASE §48); M17 decide | — | — |
 | RN-CRM-011 | Suspensión temporal no extingue el contrato; reactivar un contrato cerrado puede requerir nueva alta según el servicio. | — | Nuevo (BASE §53) | PRM-CRM-033 | — |
 | RN-CRM-012 | Un costo de suspensión/reactivación solo se ofrece si la regla está habilitada **y** validada para el servicio y jurisdicción; las reglas de demostración están deshabilitadas para producción. | — | Nuevo (BASE §53 CIC-004, §52.3) | PRM-CRM-034 | — |
 | RN-CRM-013 | El caso no informa "reactivado" porque se confirmó el pago de un cargo: espera la confirmación de ejecución. | — | Nuevo (BASE §53 control) | — | — |
 | RN-CRM-014 | Todo comando lleva `Idempotency-Key` derivada de caso + tipo + versión; los reintentos no duplican ejecuciones ni cobros. | Números con max+1 sin bloqueo (RN-07 adicionales) | Mejorar (BASE §53, AGR-016) | — | — |
-| RN-CRM-015 | La deuda previa y los documentos históricos se conservan y no impiden solicitar la baja. | — | Nuevo (BASE §53) | — | — |
+| RN-CRM-015 | La deuda previa y los documentos históricos se conservan y no impiden **recibir** la solicitud de baja ni las constancias reguladas (DEC-057). Antes de confirmar la **ejecución** (`cat.contract.requestCancellation`), M09 consulta saldo en M07/M08, lo muestra al socio y al ejecutor y aplica `PRM-CRM-036`; en servicios con obligación de baja pública (DEC-057) la ejecución no se bloquea por deuda. | DEC-161 | Nuevo (BASE §53) | PRM-CRM-036 | — |
 | RN-CRM-016 | Mensajes visibles y notas internas son tipos distintos; una nota interna nunca se envía al socio ni se expone por API del socio. | `TICKETS_NOTAS.INTERNA` (CAT §21) | Replicar y reforzar (BASE §47) | — | — |
 | RN-CRM-017 | Bot e IA solo acceden a información autorizada del tenant y del socio verificado de la sesión. | Bot por DNI sin verificación documentada (FIC 13.2) | Mejorar (BASE §47, AGR-030) | PRM-CRM-060 | — |
 | RN-CRM-018 | Una sugerencia de IA no confirma bajas, devoluciones, resoluciones de falla, cobros ni decisiones clínicas. | IA resume notas y sugiere acción (RN-07 §6, §6.1) | Mejorar: solo propuesta registrada (AGR-030) | — | — |
@@ -1722,7 +1722,7 @@ Traslada a tabla las máquinas que §8.1, §8.4, §8.6, §8.7, §8.9 y §8.10 da
 2. **Pública** (`/api/public/<tenantSlug>/crm/cancellations`): formulario visible sin login con datos mínimos (PA-CRM-15): nombre, documento, servicio, domicilio o número de cuenta, canal de contacto. Rate limit y captcha. Se crea el caso con `requester.identityStatus = unverified`, `cancellationRequest.isPublic = true`, código identificador mostrado en pantalla y enviado por el mismo medio (email/SMS) con `receiptDeadlineAt = recepción + 24 h`.
 3. **Constancia** (JOB-CRM-06): verifica que la constancia fue entregada antes del plazo; si el canal falla, intenta canal alternativo y alerta a supervisión; registra evidencia (AGR-024).
 4. **Identificación posterior**: supervisión vincula el caso con la persona/contrato sin exigir trámites obstructivos; si no hay coincidencia, contacta al solicitante.
-5. **Ejecución**: comando `cat.contract.requestCancellation` con fecha efectiva solicitada; M10 retiro de equipos si corresponde; M05 facturación final de lo devengado. La deuda previa se informa pero no condiciona (RN-CRM-015).
+5. **Ejecución**: consulta de saldo en M07/M08 (`crm.debtSnapshot` en el caso); si hay deuda, aviso según `PRM-CRM-036` (en servicios DEC-057 no se bloquea la ejecución por saldo). Comando `cat.contract.requestCancellation` con fecha efectiva solicitada; M10 retiro de equipos si corresponde; M05 facturación final de lo devengado (RN-CRM-015, DEC-161).
 6. **Cierre**: con evento `cat.contract.cancelled`; aviso con fecha efectiva; el vínculo asociativo no cambia (RN-CRM-010).
 
 ### 9.4 Suspensión temporal y reactivación (CU-CIC-01)
@@ -2089,7 +2089,8 @@ Marco general en T06 (conexiones por tenant, bóveda de credenciales, webhooks e
 | PRM-CRM-032 | `crm.cancellation.rescissionReceiptHours` | int | plataforma | 72 | Plazo de constancia de rescisión por el mismo medio | Ley 24.240 art. 10 ter |
 | PRM-CRM-033 | `crm.suspension.rules` | lista por servicio | servicio | Sin suspensión temporal habilitada | Duración mínima/máxima y efectos | BASE §53 |
 | PRM-CRM-034 | `crm.suspension.feeRules` | lista (regla, importe ARS, `validated`, `validatedBy`, `basis`) | servicio/jurisdicción | Demo: SUS-DEMO-GRATIS ARS 0, REACT-DEMO-GRATIS ARS 0, REACT-DEMO-ARANCEL ARS 5.000 **deshabilitada** | Modalidades con y sin costo | BASE §53 CIC-004 |
-| PRM-CRM-035 | `crm.cancellation.publicRequiredFields` | lista | tenant | nombre, documento, servicio, domicilio o cuenta, contacto | Campos mínimos del formulario público | — (PA-CRM-15) |
+| PRM-CRM-035 | `crm.cancellation.publicRequiredFields` | lista | tenant | nombre, documento, servicio, domicilio o cuenta, contacto | Campos mínimos del formulario público | — (PA-CRM-15, DEC-057) |
+| PRM-CRM-036 | `crm.cancellation.debtCheckOnExecution` | enum `warn\|blockExecution` | tenant | `warn` | Ante deuda al confirmar ejecución de baja: solo advertir o bloquear la ejecución (no la recepción pública); servicios con obligación DEC-057 ignoran `blockExecution` | DEC-161 (PA-CRM-15) |
 | PRM-CRM-039 | `crm.incident.autoLinkConfirmed` | bool | tenant | false | Vincular automáticamente reclamos nuevos al incidente confirmado que los alcanza | — |
 | PRM-CRM-040 | `crm.incident.observationHours` | int | tenant/servicio | 24 | Plazo entre restablecido y cierre del incidente | — |
 | PRM-CRM-041 | `crm.duplicates.windowDays` | int | tenant/subtipo | 90 | Ventana de detección de duplicados | RN-07 §1 (90 días) |
@@ -2652,7 +2653,7 @@ Proceso general, paralelo y conciliación en T07. Ola de carga: O11 (histórico)
   - C) Solo TIC, sin opción para otros.
 - **Impacto si no se responde:** A.
 - **Bloquea:** RF-CRM-066, RN-CRM-008, PRM-CRM-030, PRM-CRM-035, O2.
-- **Estado:** Respondida (DEC-057): opción A.
+- **Estado:** Respondida (DEC-057): opción A. Matiz stakeholders (DEC-161): consulta de deuda antes de ejecutar; no condiciona recepción ni pago para iniciar (Ley 24.240).
 
 ### PA-CRM-16 — Oportunidades y campañas comerciales
 - **Pregunta:** ¿El CRM incluye gestión de oportunidades de venta y campañas comerciales?
@@ -2951,6 +2952,7 @@ Proceso general, paralelo y conciliación en T07. Ola de carga: O11 (histórico)
 | DEC-055 Proveedor de WhatsApp | PA-CRM-06 (Respondida) |
 | DEC-056 IA en atención | PA-CRM-09 (Respondida) |
 | DEC-057 Botón de baja | RF-CRM-066; PA-CRM-15 (Respondida) |
+| DEC-161 Baja pública (deuda antes de ejecutar) | RN-CRM-015, RF-CRM-067, PRM-CRM-036, flujo §9.3 |
 | DEC-099 Personas migradas sin documento (contraste NucleoTransversal, aporte A7) | RF-CRM-261; §7.6 `crmCaseTypes.requestAction = identityDocumentRegularization`; §11.5 `crm.openCase` (invocante M01); §12.2 consumo de EVT-PER-27; §18 tipo de sistema precargado |
 | T05 CTR-DAT-30 (§7.2) | `crmCaseId` en lugar de `caseId` en las colecciones del módulo; `contractId` en lugar de `serviceContractId`; `servicePointId` en lugar de `supplyPointId` |
 | T03 §10.9.12 (RF-UXD-179) | `crmCaseSubtypes.claimTypeKey`; RF-CRM-259; §18 |

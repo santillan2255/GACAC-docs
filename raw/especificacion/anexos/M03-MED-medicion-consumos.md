@@ -179,7 +179,7 @@ Reglas de permisos: la capability no basta; se aplica el alcance (zona, servicio
 
 | ID | Requisito | Origen | Prioridad | Ola | Estado | Criterio de aceptación |
 |---|---|---|---|---|---|---|
-| RF-MED-012 | Crear el punto de medición al habilitar un servicio contratado medido (M01/M02), con tipo de punto (cliente, testigo, compra/frontera, interno, padre de distribución), ubicación geográfica, datos de acceso y zona/sector/recorrido de lectura. | BASE §7, §87, §88; DFA M6 (ZSR) | Núcleo | O7 | Adoptado | Un servicio de categoría medida no puede pasar a "conectado" sin punto con medidor instalado, salvo configuración de régimen no medido (BASE §88). Los puntos de compra/frontera exponen el volumen comprado a M12 (RF-MED-129; HUE-ELE-01, HUE-GAS-04); el alta por cambio de régimen llega por EVT-CAT-28 (RF-MED-128). Gas: se crea punto para gas natural y propano por red; el gas envasado no tiene punto ni medidor (DEC-030, DEC-082). |
+| RF-MED-012 | Crear el punto de medición al habilitar un servicio contratado medido (M01/M02), con tipo de punto (cliente, testigo, compra/frontera, interno, padre de distribución), ubicación geográfica, datos de acceso y zona/sector/recorrido de lectura. | BASE §7, §87, §88; DFA M6 (ZSR) | Núcleo | O7 | Adoptado | Un servicio de categoría medida no puede pasar a "conectado" sin punto con medidor instalado, salvo configuración de régimen no medido (BASE §88). Los puntos de compra/frontera exponen el volumen comprado a M12 (RF-MED-129; HUE-ELE-01, HUE-GAS-04); el alta por cambio de régimen llega por EVT-CAT-28 (RF-MED-128). Gas: se crea punto para gas natural y propano por red; el gas envasado no tiene punto ni medidor (venta de producto; DEC-030, DEC-082, DEC-143). |
 | RF-MED-013 | Definir los canales del punto (energía activa entregada, activa recibida, reactiva entregada/recibida, demanda en punta, fuera de punta, en valle, energía por franja pico/resto/valle, volumen de agua, volumen de gas, generación) con unidad, concepto facturable asociado (M04), banda horaria y valor contratado. | RN-06 §12.2, §21.10; MER-001, MER-003; BASE §87 | Núcleo | O7 | Adoptado | kWh y kW nunca comparten canal; cada canal tiene unidad obligatoria. |
 | RF-MED-014 | Proponer automáticamente los canales del punto según los conceptos de la categoría tarifaria vigente (grandes usuarios) y pedir confirmación. | RN-06 §12.2 (`ActualizarMedSoc`), §23.6 | Estándar | O7 | Adoptado | Al cambiar la categoría a una de grandes usuarios se proponen los canales faltantes; no se borran canales con lecturas. |
 | RF-MED-015 | Ordenar los canales de un punto por concepto facturable para su visualización y carga. | V2 2520 | Estándar | O7 | Adoptado | Orden configurable; por defecto, el orden del concepto en M04. |
@@ -233,10 +233,10 @@ Reglas de permisos: la capability no basta; se aplica el alcance (zona, servicio
 | RF-MED-051 | Registro manual de lecturas en oficina por cuenta o por servicio: encabezado (fecha, período, servicio, titular, cuenta, observación, marca de consumo estimado), grilla por canal (fecha anterior, lectura anterior, consumo anterior, lectura actual, consumo actual, tipo de energía, concepto), datos del servicio (categoría, característica, medidor, dígitos, domicilio, factor, cos φ, indicado) e historial; botón "Correcto" que confirma. | REL §3; DFA M6; INV `frmRegistroLecturas` | Núcleo | O7 | Adoptado | La carga manual aplica las mismas validaciones del RN-MED-047 a 052 y genera lectura con origen "manual". |
 | RF-MED-052 | Registrar un consumo adicional (lectura extra estimada con descripción "Consumo adicional") con motivo y autorización. | RN-06 §13.3; INV `frmConsultaConsumoMedido.Agregar_ConsumoAdicional` | Estándar | O7 | Adoptado | El consumo adicional se distingue del regular en la factura (M04) y requiere aprobación. |
 | RF-MED-053 | Importar lecturas desde archivos de terceros (Excel, CSV, texto de ancho fijo, DBF) mediante perfiles de mapeo configurables por tenant (columnas, formato de fecha y decimales, emparejamiento por número de medidor con relleno o por cuenta, mapeo de conceptos por nombre, servicio por defecto). | RN-06 §13.3 (archivos de terceros); FIC 10.1; RN-06 §21.6 | Núcleo | O7 | Adoptado | Un perfil nuevo se crea sin desarrollo; el preview muestra errores por fila. |
-| RF-MED-054 | Proveer perfiles precargados equivalentes a los formatos de ProCoop: Aguas Cordobesas, CEMDO, Ordóñez, Oncativo, Brinkmann, Oliva, San José, 15 de Mayo, Caucete, Temetra, Nexus, Thinking, Bovetech, Hexing, Rainbow, Huinca, Trelew, Excel genérico, texto genérico y DBF genérico. | RN-06 §13.3 | Estándar | O7 | A validar (PA-MED-12) | Cada perfil precargado se prueba con un archivo de ejemplo ficticio. |
+| RF-MED-054 | Proveer perfiles precargados equivalentes a los formatos de ProCoop: Aguas Cordobesas, CEMDO, Ordóñez, Oncativo, Brinkmann, Oliva, San José, 15 de Mayo, Caucete, Temetra, Nexus, Thinking, Bovetech, Hexing, Rainbow, Huinca, Trelew, Excel genérico, texto genérico y DBF genérico. | RN-06 §13.3 | Estándar | O7 | Adoptado (DEC-134; PA-MED-12) | Cada perfil precargado se prueba con un archivo de ejemplo ficticio; conectores piloto aparte según DEC-134. |
 | RF-MED-055 | Importar consumos directos (sin lectura ni ruta) desde archivos de terceros (ej. cloacas ARR, Nexus Electric) con aprobación previa. | RN-06 §13.3 (importación directa) | Estándar | O7 | Adoptado | Los consumos importados quedan con origen "importación directa" y pasan por validación. |
 | RF-MED-056 | Recibir lecturas de colectoras portátiles conectadas a PC (PSION/Android por cable) por archivo exportado del dispositivo. | RN-06 §13.3 (captor USB); FIC 10.1 | Extensión | O7 | A validar (PA-MED-11) | El archivo del captor se importa por un perfil; no hay conexión USB directa desde el navegador. |
-| RF-MED-057 | Autolectura del socio desde la app con foto del visor, dentro de una ventana de días configurada por ruta/período, sujeta a validación como cualquier lectura. | MER-018; BASE §8 | Estándar | O7 | A validar (PA-MED-06) | Una autolectura sin foto o fuera de ventana se rechaza; dentro de rango puede resolver la tarea de ruta según política. |
+| RF-MED-057 | Autolectura del socio desde la app con foto del visor, dentro de una ventana de días configurada por ruta/período, sujeta a validación como cualquier lectura; perfil rural con lectura de campo semestral (DEC-131). | MER-018; BASE §8 | Estándar | O7 | Adoptado (DEC-131; PA-MED-06) | Una autolectura sin foto o fuera de ventana se rechaza; en ruta rural el socio puede informar cada período y la visita de ajuste es cada 6 meses. |
 | RF-MED-058 | Avisar al socio la ventana de autolectura y el resultado (aceptada, en revisión, rechazada con motivo). | MER-018; T09 | Estándar | O7 | Adoptado | La notificación se emite por evento y respeta preferencias del socio. |
 | RF-MED-059 | Adjuntar automáticamente las fotos de la lectura al consumo resultante, con metadatos (cuenta, medidor, concepto, fecha-hora, GPS). | V2 2595, V2 2332; RN-10 §16.2 | Núcleo | O7 | Adoptado | Desde el consumo se ven sus fotos sin buscar en otra pantalla. |
 | RF-MED-060 | Registrar lecturas de OT (retiro, colocación, verificación, inspección) con origen y OT vinculada. | RN-06 §12.3 (`Guardar_CONS_SER` desde OT) | Núcleo | O7 | Adoptado | La lectura de OT se valida igual y queda vinculada a la OT. |
@@ -263,14 +263,14 @@ Reglas de permisos: la capability no basta; se aplica el alcance (zona, servicio
 
 | ID | Requisito | Origen | Prioridad | Ola | Estado | Criterio de aceptación |
 |---|---|---|---|---|---|---|
-| RF-MED-074 | Estimar consumos individual o masivamente con método configurable (promedio de los últimos N períodos válidos hasta 12, mismo período del año anterior, promedio de la categoría, consumo mínimo del régimen), con o sin decimales, guardando método, base y período de referencia. | BASE §9; RN-06 §15; DFA M6 mejora; V2 2466 | Núcleo | O7 | A validar (PA-MED-02) | Un servicio sin historia no produce división por cero: usa el siguiente método de la cadena. |
+| RF-MED-074 | Estimar consumos individual o masivamente con método configurable (promedio de los últimos N períodos válidos hasta 12, mismo período del año anterior, promedio de la categoría, consumo mínimo del régimen), con o sin decimales, guardando método, base y período de referencia; cadena **gas natural** según DEC-129. | BASE §9; RN-06 §15; DFA M6 mejora; V2 2466 | Núcleo | O7 | Adoptado (DEC-129; PA-MED-02) | Un servicio sin historia no produce división por cero: usa el siguiente método de la cadena; GAS aplica reglamento ENARGAS. |
 | RF-MED-075 | Exigir motivo y, según parámetro, autorización para cada estimación. | BASE §9 | Núcleo | O7 | Adoptado | La estimación sin motivo se rechaza; con autorización pendiente no está disponible para liquidar. |
 | RF-MED-076 | Estimar dentro del lote de lectura para tareas no leídas, y estimar automáticamente las lecturas con observación que lo indique. | RN-06 §15; V2 PMovil 29; CAT `OBSESTAD.MARCAR_ESTIMADO` | Núcleo | O7 | Adoptado | La tarea queda "estimada" con la observación de campo como motivo. |
 | RF-MED-077 | Estimar sobre el medidor testigo partiendo de su última lectura. | RN-06 §23.7 (`GuardarConsumosEstimadosTestigo`); INV `frmInformesConsumos.EstimarConsumosTestigo` | Estándar | O7 | Adoptado | La estimación del testigo no afecta consumos de los servicios que lo usan hasta su aprobación. |
 | RF-MED-078 | Estimar con propiedad adicional (sumar propiedades) y con opción "agregar días" (fecha estimada = última lectura + 1 mes). | RN-06 §15; INV `frmInformesConsumos.btnEstimarConPropiedad`, `frmConsumosEstimacion.chkSumarMes` | Estándar | O7 | Adoptado | La fecha estimada queda marcada como estimada, no como fecha de lectura real. |
-| RF-MED-079 | Regularizar estimaciones al llegar una lectura real: calcular la diferencia entre lo estimado facturado y lo real, y generar un ajuste según la política del servicio (compensación de unidades en la próxima liquidación o refacturación de los períodos estimados). | BASE §9; RN-06 §15, §21.8, Duda 12; INV `frmBonificacionEstimados` | Núcleo | O7 | A validar (PA-MED-01) | El ajuste muestra períodos estimados, unidades estimadas, unidades reales y diferencia; requiere aprobación. |
+| RF-MED-079 | Regularizar estimaciones al llegar una lectura real: calcular la diferencia entre lo estimado facturado y lo real, y generar un ajuste según la política del servicio (compensación de unidades o refacturación con crédito previo por el total, DEC-128). | BASE §9; RN-06 §15, §21.8, Duda 12; INV `frmBonificacionEstimados` | Núcleo | O7 | Adoptado (DEC-128; PA-MED-01) | Con `rebill`, M05 acredita el total estimado y refactura con lectura real; requiere aprobación. |
 | RF-MED-080 | Filtrar la regularización por solo lecturas telemedidas y solo medidor actual. | RN-06 §23.7 (`GetConsumosBonificar`) | Estándar | O7 | Adoptado | Los filtros reducen el universo propuesto sin cambiar la fórmula. |
-| RF-MED-081 | Limitar la cantidad de estimaciones consecutivas y, al superarla, generar automáticamente una solicitud de inspección o relectura obligatoria. | BASE §9 ("casos pendientes de inspección") | Estándar | O7 | A validar (PA-MED-07) | Al tercer período estimado consecutivo (default) se emite `med.point.inspectionRequested`. |
+| RF-MED-081 | Limitar la cantidad de estimaciones consecutivas y, al superarla, generar automáticamente una solicitud de inspección o relectura obligatoria (DEC-132). | BASE §9 ("casos pendientes de inspección") | Estándar | O7 | Adoptado (DEC-132; PA-MED-07) | GAS: 3 consecutivas; resto: default PRM-MED-108 (2). |
 
 ### 5.7 División, prorrateo, distribución y testigos
 
@@ -301,7 +301,7 @@ Reglas de permisos: la capability no basta; se aplica el alcance (zona, servicio
 | RF-MED-094 | Registrar el contrato técnico de generación distribuida: clasificación del usuario-generador, potencia instalada y autorizada, tecnología, equipo/inversor, fecha de conexión, instalador habilitado, régimen y jurisdicción, documentación. | MER-001 | Núcleo | O7 | Adoptado | Sin contrato aprobado no se liquida inyección. |
 | RF-MED-095 | Exigir medidor bidireccional con canales separados de energía demandada e inyectada (y por franja o potencia cuando corresponda). | MER-001; RN-06 §21.10 | Núcleo | O7 | Adoptado | No se modela la inyección como factor negativo. |
 | RF-MED-096 | Registrar opcionalmente la generación total del equipo (registro del generador). | RN-06 §18 (`LEC_MEDTEL.GENERADOR`) | Extensión | O7 | Adoptado | El canal de generación es informativo; no se liquida. |
-| RF-MED-097 | Calcular el balance de energía por período: demandada, inyectada, neto, y entregarlo a M04/M05 para la liquidación separada y a M07 para la cuenta de créditos. | MER-001; RN-01 §4.6 | Núcleo | O7 | Adoptado (DEC-060; antes A validar PA-MED-08) | El balance se recalcula si cambia una lectura no facturada. Un neto negativo se entrega como tal: M05 lo trata como crédito a futuro según la política del servicio (DEC-036). |
+| RF-MED-097 | Calcular el balance de energía por período: demandada, inyectada, neto, y entregarlo a M04/M05 para la liquidación separada y a M07 para la cuenta de créditos; régimen monetario sin impuestos en el crédito (DEC-133). | MER-001; RN-01 §4.6 | Núcleo | O7 | Adoptado (DEC-060, DEC-133; PA-MED-08) | M04 valoriza inyección solo con tramos tarifarios homologados; impuestos no integran el crédito GD. |
 | RF-MED-098 | Vincular el cambio de titular y la baja del contrato de GD con los del suministro. | MER-001 | Estándar | O7 | Adoptado | Al dar de baja el suministro, el contrato GD pasa a "baja" con lectura final de ambos canales. |
 | RF-MED-099 | Alertar inyección registrada en un punto sin contrato GD vigente. | MER-001 | Estándar | O7 | Adoptado | Excepción bloqueante para el canal de inyección. |
 
@@ -332,7 +332,7 @@ Reglas de permisos: la capability no basta; se aplica el alcance (zona, servicio
 
 | ID | Requisito | Origen | Prioridad | Ola | Estado | Criterio de aceptación |
 |---|---|---|---|---|---|---|
-| RF-MED-113 | Mantener la cuenta prepaga técnica del punto: sistema prepago, identificador del medidor en el proveedor, modalidad (token/código o carga remota en línea), saldo informado por el proveedor, umbral de saldo bajo. | BASE §97.5; FIC 10.3 | Núcleo | O7 | A validar (PA-MED-04) | Un punto prepago no entra en el ciclo pospago de lectura para facturar (RN-MED-110). |
+| RF-MED-113 | Mantener la cuenta prepaga técnica del punto: sistema prepago, identificador del medidor en el proveedor, modalidad (token/código o carga remota en línea), saldo informado por el proveedor, umbral de saldo bajo; conectores piloto CashPower STS/CTS y Discar (DEC-130). | BASE §97.5; FIC 10.3 | Núcleo | O7 | Adoptado (DEC-130; PA-MED-04) | Un punto prepago no entra en el ciclo pospago de lectura para facturar (RN-MED-110). |
 | RF-MED-114 | Validar la preventa en el proveedor (medidor habilitado, límite, deuda) antes de que M07 cobre la recarga. | RN-06 §19.1 (`ValidarPreVenta`, `ValidarPrepaga`); V2 2594 | Núcleo | O7 | Adoptado | Una preventa rechazada impide el cobro con mensaje del motivo. |
 | RF-MED-115 | Solicitar el crédito o token al proveedor tras la confirmación del cobro (`cob.payment.confirmed` de la recarga), entregar el token al canal (caja, POS, portal, app) y registrar el estado de la carga. | RN-06 §19.1 (`CargaCreditoPrepago`, `EstadoCargaCredito`), §19.2; FIC 10.3 | Núcleo | O7 | Adoptado | Un reintento no genera un segundo token; una carga fallida tras cobrar queda en bandeja con opción de reintento o devolución (M07). |
 | RF-MED-116 | Consultar el historial de cargas del proveedor y conciliarlo diariamente con las recargas cobradas. | RN-06 §19.1 (`HistorialCargas`) | Estándar | O7 | Adoptado | Las diferencias aparecen en un reporte de conciliación con responsable. |
@@ -426,7 +426,7 @@ Decisión: **Replicar** (igual que ProCoop), **Mejorar** (misma intención con m
 | RN-MED-053 | En el dispositivo, un estado fuera del rango esperado muestra advertencia y pide reingreso; no bloquea. | `LECMIN`/`LECMAX` en captor como aviso (RN-06 §13.2–13.3). | Mejorar (reingreso + foto obligatoria). | PRM-MED-043, PRM-MED-044 | — |
 | RN-MED-054 | Toda lectura de campo registra GPS, hora del dispositivo, hora de recepción, lecturista y dispositivo; si la distancia al punto supera el umbral, se advierte. | GPS en `CONS_SER_TESTIGO` y actualización de GPS al confirmar (RN-06 §13.2; CAT §3). | Mejorar con geocerca (CNX §7.8). | PRM-MED-045 | — |
 | RN-MED-055 | Una corrección crea una versión nueva y conserva la original con autor, motivo y fecha. | `EliminarConsumo` borra y restaura `EST_LEC`/`FEC_LEC`; `abm_Cons_Ser` modifica/elimina (RN-06 §14.1; INV). | Reemplazar (CTR-MED-05). | — | — |
-| RN-MED-056 | La autolectura exige foto, ventana vigente, acceso del socio al servicio, no ser menor que la última validada y máximo de autolecturas por período; siempre pasa por validación. | No existe (MER-018). | Nuevo (Adoptado, A validar PA-MED-06). | PRM-MED-050 a PRM-MED-054 | — |
+| RN-MED-056 | La autolectura exige foto, ventana vigente, acceso del socio al servicio, no ser menor que la última validada y máximo de autolecturas por período; siempre pasa por validación; en rutas rurales la visita de campo sigue el calendario DEC-131. | No existe (MER-018). | Adoptado (DEC-131; PA-MED-06). | PRM-MED-050 a PRM-MED-056 | — |
 | RN-MED-057 | Las lecturas de OT (retiro, colocación, verificación) toman la fecha efectiva de la OT o, si falta, la de confirmación; la observación se conserva completa. | `Guardar_CONS_SER` desde OT recorta la observación a 40 caracteres (RN-06 §23.7). | Mejorar: sin recorte. | — | — |
 | RN-MED-058 | La fecha anterior de una lectura es la de la última lectura validada o, si no hay, la fecha de instalación. | `Crear_CONS_SER`: última lectura o fecha de alta; descripción recortada a 80 (RN-06 §23.7). | Replicar (sin recortes). | — | — |
 | RN-MED-059 | El consumo adicional es una lectura extra estimada con descripción "Consumo adicional" y requiere motivo y aprobación. | Carga manual "cargo adicional" con `ESTIMADO = 1` (RN-06 §13.3). | Mejorar (aprobación). | PRM-MED-046 | — |
@@ -464,13 +464,13 @@ Decisión: **Replicar** (igual que ProCoop), **Mejorar** (misma intención con m
 
 | ID | Regla | Comportamiento ProCoop (fuente) | Decisión en CoopApps | Parámetros | [VERIFICAR] |
 |---|---|---|---|---|---|
-| RN-MED-084 | Estimación por defecto = promedio simple de los últimos N períodos con consumo real (N ≤ 12), con o sin decimales; cadena de respaldo si no hay historia: mismo período del año anterior → promedio de la categoría → consumo mínimo del régimen → excepción "no estimable". | Promedio de N elegidos por el usuario; sin períodos divide por cero (RN-06 §15, Duda 2); V2 2466. | Mejorar (PA-MED-02). | PRM-MED-100 a PRM-MED-104 | — |
+| RN-MED-084 | Estimación por defecto = promedio simple de los últimos N períodos con consumo real (N ≤ 12), con o sin decimales; cadena de respaldo si no hay historia: mismo período del año anterior → promedio de la categoría → consumo mínimo del régimen → excepción "no estimable". **Gas natural (DEC-129):** >2 años de antigüedad → promedio del mismo período de los últimos 2 años; <2 años → mismo período año anterior; <1 año → promedio categoría mismo período año anterior. | Promedio de N elegidos por el usuario; sin períodos divide por cero (RN-06 §15, Duda 2); V2 2466. | Adoptado (DEC-129; PA-MED-02). | PRM-MED-100 a PRM-MED-104 | — |
 | RN-MED-085 | Toda estimación guarda método, base (períodos usados), motivo y autor; según parámetro requiere autorización. | Solo `ESTIMADO = 1` (RN-06 §15, §21.8). | Mejorar. | PRM-MED-105 | — |
 | RN-MED-086 | Con "agregar días", la fecha estimada es la última lectura + 1 mes; las propiedades adicionales se suman. | `GuardarConsumosEstimados` (RN-06 §15). | Replicar. | — | — |
 | RN-MED-087 | Se puede estimar dentro del lote y marcar registros como erróneos. | `GuardarEstimadoImpWork`, `SetearConErrorImpWork` (RN-06 §15). | Replicar. | — | — |
 | RN-MED-088 | Quedan estimados: lecturas con observación que marca estimado, consumos adicionales, redistribuciones y primeros tramos de división por días máximos. | RN-06 §15, §16.3, §23.6; V2 PMovil 29. | Replicar; cada uno con su subtipo de origen. | PRM-MED-106 | V2 PMovil 29 sin uso directo en código. |
-| RN-MED-089 | Regularización de estimados: se buscan los puntos cuya última lectura del rango fue estimada y que luego tuvieron lectura real; períodos a regularizar = meses entre el último período real y el último estimado; unidades = unidades por mes × períodos / (2 si el consumo estaba dividido, si no 1); redondeo alejándose de cero si no estaba dividido y bancario si lo estaba; filtros opcionales: solo telemedidas y solo medidor actual. El resultado es un ajuste en unidades que M04 aplica en la próxima liquidación ("Bonificación de N unidades"). | `clsBonificacionEstimados.Procesar` → `SERSOC.CONS_BONIF` y nota (RN-06 §15, §23.7). | Mejorar: ajuste aprobado y trazable; método configurable por servicio (compensación de unidades o refacturación) (PA-MED-01). | PRM-MED-107 | Uso en energía (Duda 12). |
-| RN-MED-090 | Un punto con más de N estimaciones consecutivas genera solicitud de inspección/relectura obligatoria a M10. | No existe. | Nuevo (A validar PA-MED-07). | PRM-MED-108 | — |
+| RN-MED-089 | Regularización de estimados: se buscan los puntos cuya última lectura del rango fue estimada y que luego tuvieron lectura real; períodos y unidades según fórmula ProCoop mejorada; filtros opcionales: solo telemedidas y solo medidor actual. Resultado: compensación en unidades en próxima liquidación **o** crédito por el total estimado y refacturación con lectura real (DEC-128, `rebill`). | `clsBonificacionEstimados.Procesar` → `SERSOC.CONS_BONIF` y nota (RN-06 §15, §23.7). | Adoptado (DEC-128; PA-MED-01). | PRM-MED-107 | Uso en energía (Duda 12). |
+| RN-MED-090 | Un punto con más de N estimaciones consecutivas genera solicitud de inspección/relectura obligatoria a M10 (N según DEC-132: 3 en GAS). | No existe. | Adoptado (DEC-132; PA-MED-07). | PRM-MED-108 | — |
 
 ### 6.6 División, prorrateo, distribución
 
@@ -512,7 +512,7 @@ Decisión: **Replicar** (igual que ProCoop), **Mejorar** (misma intención con m
 | RN-MED-114 | Particularidades Discar: número de contrato = cuenta (V2 2504) o "Id cliente" (V2 2336); validación de preventa (V2 2594); reglas al confirmar ciertas OT (V2 3116); registros activa/reactiva T0..T6 y demanda máxima ÷1000; máximo de hasta 3 registros. | RN-06 §19.2, §20. | Replicar como configuración del conector Discar (T06). | PRM-MED-140 a PRM-MED-143 | V2 3116 semántica (Duda 10). |
 | RN-MED-115 | Particularidades NEXO: reconexión forzada del socket (V2 2491), segundos entre reintentos con 5 intentos (V2 2370). | RN-06 §19.2, §20. | Reemplazar por política de reintentos genérica del conector (T06) con valores por defecto equivalentes. | PRM-MED-131, PRM-MED-132 | — |
 | RN-MED-116 | El sistema "Partner" no está implementado. | La fábrica devuelve null (RN-06 §19.2, Duda 5). | Descartar (no se desarrolla sin un cliente que lo use). | — | Duda 5. |
-| RN-MED-117 | La inyección se mide en canal propio de energía recibida con contrato GD vigente; neto = demandada − inyectada por período; MED entrega ambos y el bruto "sin inyectada" para consumo mínimo, cargo fijo por trama y coseno fi (M04). | Inyección = lectura activa con consumo negativo y factor negativo o indicado; V2 3094 concepto de crédito; V2 2737 coseno fi; V2 3103 cargo fijo (RN-06 §18; RN-01 §4.6). | Reemplazar el modelo (CTR-MED-04); V2 3094, 2737, 3103 pasan a M04/M05. | — | Duda 9. |
+| RN-MED-117 | La inyección se mide en canal propio de energía recibida con contrato GD vigente; neto = demandada − inyectada por período; MED entrega ambos y el bruto "sin inyectada" para consumo mínimo, cargo fijo por trama y coseno fi (M04). Valorización monetaria del crédito: solo tramos tarifarios homologados, **sin impuestos** (DEC-133). | Inyección = lectura activa con consumo negativo y factor negativo o indicado; V2 3094 concepto de crédito; V2 2737 coseno fi; V2 3103 cargo fijo (RN-06 §18; RN-01 §4.6). | Adoptado (CTR-MED-04; DEC-060, DEC-133). | PRM-MED-160 | Duda 9. |
 | RN-MED-118 | El contrato GD sigue al suministro: cambio de titular y baja se aplican juntos; la baja exige lectura final de ambos canales. | No existe (MER-001). | Nuevo (Informado). | — | — |
 
 ### 6.9 Medición propia, cambio de clase y transversales
@@ -1104,7 +1104,7 @@ Campos de `intervalReadings` (tabla normalizada el 05-11-2026 a partir del texto
 | `equipment` | {`inverterBrand`, `inverterModel`, `serials` [String]} | No | — |
 | `connectedAt` | Date | Cond. | — |
 | `installer` | {`name`, `license`, `personId`} | Sí | Instalador habilitado. |
-| `regime` | {`code`, `jurisdiction`, `compensationMode` enum `monetaryNetBilling`/`energyNetMetering`} | Sí | PA-MED-08; default `monetaryNetBilling` (DEC-060). |
+| `regime` | {`code`, `jurisdiction`, `compensationMode` enum `monetaryNetBilling`/`energyNetMetering`, `excludeTaxesFromCredit` bool default true} | Sí | DEC-060, DEC-133; default `monetaryNetBilling`, crédito solo tarifa homologada. |
 | `documents` | [uniqueidentifier] | No | Referencia: → `documents` (T11). |
 | `status` | enum `requested`/`underReview`/`approved`/`connected`/`suspended`/`terminated` | Sí | — |
 | `validFrom` / `validTo` | Date | Sí / No | — |
@@ -1408,7 +1408,7 @@ Encaja en el ciclo mensual de DFA ("rutas de lectura (app o telemedición) → v
 1. Busca puntos cuya última lectura del rango fue estimada y que luego recibieron lectura real (filtros opcionales: solo telemedidas, solo medidor actual).
 2. Calcula períodos y unidades a regularizar (RN-MED-089).
 3. Crea `consumptionAdjustments` `proposed` con método según el servicio (PA-MED-01).
-4. Aprobación (PAN-MED-15); al aprobar, `med.consumptionAdjustment.approved` → M04/M05 lo aplica en la próxima liquidación (compensación) o refactura (NC/ND).
+4. Aprobación (PAN-MED-15); al aprobar, `med.consumptionAdjustment.approved` → M04/M05 aplica compensación en unidades o, con `rebill` (DEC-128), NC por el total estimado y refactura con lectura real.
 
 ### 9.12 División, agrupación y distribución (JOB-MED-06 `med:dividir-consumos`, JOB-MED-07 `med:distribuir-consumos`)
 
@@ -1744,13 +1744,13 @@ Marco general, contrato de conector, bóveda, reintentos, bandeja técnica y mon
 
 | Proveedor (ProCoop `SIS_TEL`) | Familia | Operaciones a soportar | Transporte de referencia | Decisión |
 |---|---|---|---|---|
-| Discar (1) | Medición + prepago | Alta, cambio de categoría, asignación, retiro, toma de estado (activa/reactiva T0..T6, demanda máx.), corte, reconexión, validar preventa, carga de crédito, estado de carga, historial | HTTP con comandos de ancho fijo | Adoptado (bajo demanda, PA-MED-12) |
+| Discar (1) | Medición + prepago | Alta, cambio de categoría, asignación, retiro, toma de estado (activa/reactiva T0..T6, demanda máx.), corte, reconexión, validar preventa, carga de crédito, estado de carga, historial | HTTP con comandos de ancho fijo | **Prioridad O7** (DEC-134, DEC-130) |
 | Partner (3) | — | — | No implementado | Descartado |
 | Boiero, Boiero TSM (4, 12) | Prepago | Preventa, carga de crédito, estado | Según proveedor | Adoptado bajo demanda |
 | AION (5) | Sincronización de servicios y transferencias | — | — | Reemplazado por M10/T06 (no es medición) **[VERIFICAR]** |
 | NEXO, NEXO SQL, NEXO TCP2, NEXO PLUS (6, 7, 10, 13) | Medición/prepago | Toma de estado, carga de crédito | TCP propio / SQL | Adoptado bajo demanda; SQL directo solo vía agente o archivo (T06) |
 | MikroTik (8), Radius Gretix (11), Radius (16), Sensa (15), SmartOLT (17), Sopnet (23), Wispro (26), Ispfull | ISP/TV | — | — | **Fuera de MED** → M10 (aprovisionamiento, O3) |
-| CashPower, CashPower MWS (9, 18), C_Token (19) | Prepago por tokens | Preventa, token, estado, historial | Web service | Adoptado bajo demanda |
+| CashPower, CashPower MWS (9, 18), C_Token (19) | Prepago por tokens **CTS y STS** | Preventa, token, estado, historial | Web service | **Prioridad O7** (DEC-134, DEC-130; CashPower CTS/STS piloto) |
 | BATCOM (14) | Prepago | Carga de crédito | Solo con V2 2713 + car 2264 = "BAT" | Adoptado bajo demanda; la condición V2 se reemplaza por configuración explícita |
 | Hexing (20) | Medición inteligente y prepago | Toma de estado, comandos, prepago | REST | Adoptado bajo demanda |
 | Rainbow (21) | Medición | Toma de estado / archivo | Archivo con columnas (V2 3074/3075) | Perfil de importación + conector |
@@ -1834,6 +1834,7 @@ Por servicio contratado y período: lista de canales con `quantity` aprobada, `u
 | PRM-MED-053 | `med.selfReading.maxPerPeriod` | Int | servicio | 2 | Máximo de envíos por período. | — |
 | PRM-MED-054 | `med.selfReading.resolvesRouteTask` | enum `never`/`ifInRange`/`always` | servicio | `never` | Si la autolectura resuelve la tarea de ruta. | — (PA-MED-06) |
 | PRM-MED-055 | `med.selfReading.realReadingEveryNPeriods` | Int | servicio | 3 | Lectura de campo obligatoria cada N períodos aunque haya autolectura. | — (PA-MED-06) |
+| PRM-MED-056 | `med.selfReading.realReadingEveryNPeriods.rural` | Int | ruta/servicio | 6 | En rutas con perfil rural (DEC-131), lectura de campo semestral para ajuste. | — |
 | PRM-MED-060 | `med.import.meterNumberPadding` | Int | perfil | 10 | Relleno del número de medidor. | — (RN-06 §13.3) |
 | PRM-MED-061 | `med.import.allowDecimals` | Boolean | perfil | true | Decimales en importación/exportación. | V2 2087 |
 | PRM-MED-062 | `med.import.fixedColumns` | Object | perfil | — | Columnas de formatos de ancho/posición fija (Rainbow). | V2 3074, 3075 |
@@ -1866,8 +1867,9 @@ Por servicio contratado y período: lista de canales con `quantity` aprobada, `u
 | PRM-MED-104 | `med.estimate.excludeEstimatedFromBasis` | Boolean | servicio | true | Excluir estimados de la base. | — |
 | PRM-MED-105 | `med.estimate.requiresAuthorization` | enum `never`/`manualOnly`/`always` | servicio | `manualOnly` | Autorización de estimaciones. | — (BASE §9) |
 | PRM-MED-106 | `med.estimate.onFieldObservation` | Boolean | servicio | true | Estimar automáticamente lecturas con observación que lo indique. | PMovil 29 |
-| PRM-MED-107 | `med.estimateSettlement.method` | enum `unitCompensation`/`rebill` | servicio | `unitCompensation` | Método de regularización. | — (PA-MED-01) |
-| PRM-MED-108 | `med.estimate.maxConsecutive` | Int | servicio | 2 | Estimaciones consecutivas antes de pedir inspección. | — (PA-MED-07) |
+| PRM-MED-107 | `med.estimateSettlement.method` | enum `unitCompensation`/`rebill` | servicio | `rebill` en ELE/GAS/AG; `unitCompensation` en otros | Método de regularización (DEC-128). | — (PA-MED-01) |
+| PRM-MED-108 | `med.estimate.maxConsecutive` | Int | servicio | 2 (3 en GAS, DEC-132) | Estimaciones consecutivas antes de pedir inspección. | — (PA-MED-07) |
+| PRM-MED-160 | `med.distributedGeneration.creditTaxBase` | enum `tariffComponentsOnly`/`fullInvoice` | servicio | `tariffComponentsOnly` | Base del crédito GD monetario: sin impuestos (DEC-133). | — |
 | PRM-MED-110 | `med.split.minDaysRatio` | Decimal | servicio | 1,10 | Desde qué proporción de días se divide. | — (RN-06 §16.1) |
 | PRM-MED-111 | `med.split.maxDaysRatio` | Decimal | servicio | 3,00 | Hasta qué proporción se divide automáticamente. | — (RN-06 §16.1) |
 | PRM-MED-112 | `med.split.defaultMode` | enum | servicio | `maxDays` | Modo por defecto. | — |
@@ -2173,7 +2175,7 @@ Reglas generales: la migración es repetible (T07, O11); fechas centinela 1901-0
 | CTR-MED-10 | CAT `TELEMEDICION` (`USER_TEL`, `PASS_TEL`) vs. guía §2 y T09 | Credenciales en texto en una tabla. | Bóveda del tenant; la colección solo guarda la referencia (RN-MED-109). | Seguridad (DEC y guía) prevalece. |
 | CTR-MED-11 | RN-06 §13.1 ("siempre se excluyen las categorías prepagas") vs. FIC 10.3 y BASE §97.5 | El prepago nunca entra en ruta, pero hay prepagos sin telemedición que requieren control de lectura. | El punto prepago no se liquida en el ciclo pospago, pero puede incluirse en rutas de control si el parámetro lo habilita (RN-MED-110). | BASE prevalece; el comportamiento ProCoop es el valor por defecto. |
 | CTR-MED-12 | RN-06 §14.3 y Duda 11 (V2 439 % global) vs. RN-06 §21.7 | Un único % de tolerancia para todo el sistema. | Rango esperado por servicio, categoría y estacionalidad; V2 439 migra como valor por defecto (RN-MED-073). | Implicancia adoptada; benchmark como default. |
-| CTR-MED-13 | RN-06 §15 y Duda 12 (bonificación solo en m³) vs. RN-06 §21.8 | El ajuste de estimados solo es bonificación en metros sobre la factura siguiente. | Regularización configurable por servicio: compensación en unidades o refacturación por ajuste (RF-MED-079, RN-MED-089). Se decide en PA-MED-01. | Implicancia adoptada; resolución final en PA. |
+| CTR-MED-13 | RN-06 §15 y Duda 12 (bonificación solo en m³) vs. RN-06 §21.8 | El ajuste de estimados solo es bonificación en metros sobre la factura siguiente. | Regularización configurable: compensación o crédito+refactura (DEC-128; RF-MED-079, RN-MED-089). | Resuelto. |
 | CTR-MED-14 | RN-06 §19.2 (una fábrica mezcla medición, prepago e ISP/TV) vs. RN-06 §21.11 | MikroTik, Radius, SmartOLT, Sensa, Sopnet y Wispro comparten el contrato con los medidores. | Tres familias separadas; el aprovisionamiento ISP/TV pasa a M10/T06 (RN-MED-106). | Implicancia adoptada y delimitación de módulos. |
 | CTR-MED-15 | RN-06 §13.2 (`PERIODO = MM/aaaa` de la fecha de lectura; V2 2682 categoría actual) vs. AGR-017 | El período sale del mes de la fecha y la categoría depende de un flag. | El período lo define el cronograma del ciclo; la categoría es la vigente en la fecha efectiva de la lectura (RN-MED-037, 038, 124). | AGR adoptado prevalece. |
 | CTR-MED-16 | RN-06 §16.3 (combinada sobre el tope no se reparte) vs. BASE §9 | El padre sobre el tope queda sin distribuir sin aviso. | Se genera excepción y el operador decide (RN-MED-098, ESC-MED-16). | BASE prevalece (no hay consumo sin seguimiento). |
@@ -2189,8 +2191,9 @@ Reglas generales: la migración es repetible (T07, O11); fechas centinela 1901-0
   - A) Configurable por servicio, con compensación en unidades por defecto **(Recomendada)** — replica ProCoop y deja refacturar donde el regulador lo pida.
   - B) Solo compensación en unidades — más simple; no cubre a los entes que exigen refacturación.
   - C) Siempre refacturación por NC/ND — más exacta; genera muchos comprobantes y trabajo para M05.
-- **Impacto si no se responde:** se asume A con compensación por defecto.
+- **Impacto:** opción A; matiz stakeholder: crédito por el total y refactura (**DEC-128**).
 - **Bloquea:** RF-MED-079, RN-MED-089, PRM-MED-107 (O7).
+- **Estado:** Respondida (DEC-128).
 
 ### PA-MED-02 — Método de estimación por defecto
 - **Pregunta:** ¿qué método de estimación se usa por defecto y cuál es la cadena de respaldo cuando falta historia?
@@ -2199,8 +2202,9 @@ Reglas generales: la migración es repetible (T07, O11); fechas centinela 1901-0
   - A) Promedio de los últimos 6 períodos reales; si no hay, el mismo mes del año anterior; si no hay, el promedio de la categoría; si no hay, consumo declarado o mínimo de la categoría **(Recomendada)** — siempre tiene un valor trazable.
   - B) Promedio de 12 períodos sin respaldo — igual a ProCoop; deja casos sin estimar.
   - C) Siempre promedio de la categoría — simple, pero poco fiel al usuario.
-- **Impacto si no se responde:** se asume A.
+- **Impacto:** opción A; cadena **gas natural** según reglamento (**DEC-129**).
 - **Bloquea:** RF-MED-074, RN-MED-084, PRM-MED-100 (O7).
+- **Estado:** Respondida (DEC-129).
 
 ### PA-MED-03 — Curvas de carga
 - **Pregunta:** ¿se almacenan curvas de carga (lecturas por intervalo) de grandes usuarios en la primera entrega?
@@ -2219,8 +2223,9 @@ Reglas generales: la migración es repetible (T07, O11); fechas centinela 1901-0
   - A) Ambas modalidades mediante el contrato de conector; se construye primero el proveedor de la cooperativa piloto **(Recomendada)**.
   - B) Solo token — cubre la mayoría de los medidores prepagos, pero no el crédito en línea.
   - C) Diferir el prepago completo — deja sin reemplazo a las cooperativas que lo usan hoy.
-- **Impacto si no se responde:** se asume A.
+- **Impacto:** opción A; piloto **CashPower CTS/STS** y **Discar** (**DEC-130**).
 - **Bloquea:** RF-MED-113 a 121, RN-MED-110 a 115 (O7).
+- **Estado:** Respondida (DEC-130).
 
 ### PA-MED-05 — Facturación in situ
 - **Pregunta:** ¿se emite la factura en el momento de leer, en el domicilio?
@@ -2239,8 +2244,9 @@ Reglas generales: la migración es repetible (T07, O11); fechas centinela 1901-0
   - A) Complementa; por defecto nunca reemplaza la visita (`never`) y, si el tenant habilita el reemplazo, se exige lectura de campo cada N períodos **(Recomendada)**.
   - B) Reemplaza cuando la lectura está en rango (`ifInRange`) desde el inicio.
   - C) No implementar la autolectura.
-- **Impacto si no se responde:** se asume A.
-- **Bloquea:** RF-MED-057, RN-MED-056, PRM-MED-054, PRM-MED-055.
+- **Impacto:** opción A; rutas rurales con ajuste semestral en campo (**DEC-131**).
+- **Bloquea:** RF-MED-057, RN-MED-056, PRM-MED-054, PRM-MED-055, PRM-MED-056.
+- **Estado:** Respondida (DEC-131).
 
 ### PA-MED-07 — Tope de estimaciones consecutivas
 - **Pregunta:** ¿cuántas estimaciones consecutivas se admiten antes de exigir inspección o relectura?
@@ -2249,8 +2255,9 @@ Reglas generales: la migración es repetible (T07, O11); fechas centinela 1901-0
   - A) 2 períodos, configurable por servicio **(Recomendada)**.
   - B) 3 períodos.
   - C) Sin tope (como ProCoop).
-- **Impacto si no se responde:** se asume A.
+- **Impacto:** opción A; **gas: 3** consecutivas (**DEC-132**).
 - **Bloquea:** RF-MED-081, RN-MED-090, PRM-MED-108.
+- **Estado:** Respondida (DEC-132).
 
 ### PA-MED-08 — Régimen de compensación de generación distribuida
 - **Pregunta:** ¿la energía inyectada se compensa en dinero (Ley 27.424, tarifa de inyección) o en kWh (balance neto)?
@@ -2260,8 +2267,8 @@ Reglas generales: la migración es repetible (T07, O11); fechas centinela 1901-0
   - B) Solo monetaria.
   - C) Solo balance neto en kWh.
 - **Impacto si no se responde:** se asume A.
-- **Estado:** Respondida (DEC-060): configurable por régimen; por defecto compensación monetaria (Ley 27.424); balance neto como opción del régimen (coherente con PA-TAR-14 de M04).
-- **Bloquea:** RF-MED-097, RN-MED-117.
+- **Estado:** Respondida (DEC-060, matiz **DEC-133**): compensación monetaria por defecto; crédito en $ según tarifa homologada **sin impuestos**; balance neto opcional del régimen.
+- **Bloquea:** RF-MED-097, RN-MED-117, PRM-MED-160.
 
 ### PA-MED-09 — Conservación de fotos de lectura
 - **Pregunta:** ¿cuánto tiempo se conservan las fotos y los datos GPS de las lecturas?
@@ -2300,8 +2307,9 @@ Reglas generales: la migración es repetible (T07, O11); fechas centinela 1901-0
   - A) Contrato genérico, importación por archivo y uno o dos conectores de la cooperativa piloto; el resto a pedido **(Recomendada)**.
   - B) Todos los conectores de ProCoop en O7 — mucho esfuerzo sin clientes confirmados.
   - C) Solo importación por archivo.
-- **Impacto si no se responde:** se asume A.
+- **Impacto:** opción A; conectores O7 **CashPower** y **Discar** primero (**DEC-134**).
 - **Bloquea:** RF-MED-054, RF-MED-103 a 112.
+- **Estado:** Respondida (DEC-134).
 
 ### PA-MED-13 — Profundidad histórica a migrar
 - **Pregunta:** ¿cuántos períodos de lecturas, consumos y fotos se migran desde ProCoop y desde la base de la app móvil?

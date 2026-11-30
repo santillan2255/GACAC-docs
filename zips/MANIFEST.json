@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-24T23:17:38.658Z",
+  "generatedAt": "2026-11-30T20:49:09.979Z",
   "zips": [
     {
       "name": "01-especificacion.zip",
-      "bytes": 4841997,
+      "bytes": 4857401,
       "package": "especificacion"
     },
     {
       "name": "02-entregables-analisis-diseno.zip",
-      "bytes": 8499563,
+      "bytes": 8499589,
       "package": "entregables"
     },
     {
@@ -18,7 +18,7 @@
     },
     {
       "name": "04-presentacion-stakeholders.zip",
-      "bytes": 856416,
+      "bytes": 1213779,
       "package": "stakeholders"
     },
     {

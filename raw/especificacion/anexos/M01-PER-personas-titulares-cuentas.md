@@ -176,7 +176,7 @@ Capabilities completas del módulo: `per.personas.{ver,crear,editar,exportar,reg
 
 | ID | Requisito | Origen | Prioridad | Ola | Estado | Criterio de aceptación |
 |---|---|---|---|---|---|---|
-| RF-PER-001 | Registrar personas físicas y jurídicas con datos identificatorios, fiscales y de contacto. | BASE §3; DFA M3 [M]; CAT `PERSONAS` | Núcleo | O2 | Informado | Se crean una persona física y una jurídica; los obligatorios dependen del tipo; el `tenantId` sale del token. |
+| RF-PER-001 | Registrar personas físicas y jurídicas con datos identificatorios, fiscales y de contacto; obligatorios según DEC-125 y PRM-PER-095. | BASE §3; DFA M3 [M]; CAT `PERSONAS` | Núcleo | O2 | Adoptado (DEC-125; PA-PER-11) | Se crean una persona física y una jurídica con el conjunto mínimo del tenant; el `tenantId` sale del token. |
 | RF-PER-002 | Buscar coincidencias antes de crear una persona (documento, CUIT/CUIL, nombre aproximado, fecha de nacimiento, contacto, domicilio). | BASE §3 CU-03 paso 1; AGR-006 | Núcleo | O2 | Informado | El alta muestra candidatos con puntaje; si hay candidatos de puntaje alto, crear exige declarar "no es la misma persona" con motivo. |
 | RF-PER-003 | Una persona por tenant reutilizable para todos sus roles, servicios, cuentas e inmuebles. | BASE §3 regla de diseño | Núcleo | O2 | Informado | Contratar un segundo servicio en otro inmueble reutiliza la misma persona; la ficha muestra ambos. |
 | RF-PER-004 | Datos de persona física: apellidos, nombres, sexo registral, fecha de nacimiento, estado civil (`EST_CIVIL`), ocupación (`OCUPACIO`), nacionalidad (`PAISES`), fecha de fallecimiento. | CAT `PERSONAS`, §30 | Núcleo | O2 | Adoptado | Los catálogos son del tenant (T04); la edad se calcula a la fecha consultada. |
@@ -206,7 +206,7 @@ Capabilities completas del módulo: `per.personas.{ver,crear,editar,exportar,reg
 | RF-PER-022 | Proponer el CUIL calculado a partir de DNI y sexo como identificación "no verificada", sin usarlo fiscalmente hasta verificarlo. | RN-06 §2 `CrearPersona`/`GenerarCuit` | Estándar | O2 | A validar (PA-PER-04) | El CUIL propuesto aparece con marca "calculado, sin verificar" y la emisión que exige CUIT no lo acepta. |
 | RF-PER-023 | Alertar al confirmar la ficha si la CUIT de la persona no es correcta. | V2 2979 | Estándar | O2 | Adoptado | Con la política activa, guardar una ficha con CUIT inválida muestra advertencia o error según el nivel configurado. |
 | RF-PER-024 | Exigir CUIT cuando la condición IVA de la cuenta lo requiere, en el momento de habilitar la contratación o la emisión, no en el registro. | RN-06 §3.1 `SITIVA.REQ_CUIT`; BASE §67, §83 | Núcleo | O2 | Informado | Una cuenta Responsable Inscripto sin CUIT verificada no puede activar contratos; un usuario registrado sin CUIT sí puede iniciar solicitudes. |
-| RF-PER-025 | Unicidad de identificación (tipo + número) por tenant, con excepciones por política registradas y aprobadas. | RN-06 §3.1; V2 2077, V2 3196 | Núcleo | O2 | Adoptado (DEC-044; antes A validar PA-PER-02) | Crear una segunda persona con el mismo DNI se rechaza salvo excepción aprobada con motivo. |
+| RF-PER-025 | Unicidad de identificación (tipo + número) por tenant, con excepciones por política registradas y aprobadas; **fase migración** con duplicados tolerados hasta saneamiento (DEC-121). | RN-06 §3.1; V2 2077, V2 3196 | Núcleo | O2 | Adoptado (DEC-044, DEC-121; PA-PER-02) | Tras el corte comercial PER, crear una segunda persona con el mismo DNI se rechaza salvo excepción aprobada; durante migración los duplicados quedan en bandeja hasta fusionar o regularizar. |
 | RF-PER-026 | Excepción de identificación (persona sin DNI ni CUIT en supuestos definidos) con documento alternativo, aprobación y sin inventar números. | BASE §83 | Estándar | O2 | Informado | Un extranjero con pasaporte se registra con pasaporte; el sistema nunca genera un DNI ficticio. |
 | RF-PER-027 | Tipo de documento por defecto para personas físicas y jurídicas configurable. | V2 591, V2 592 | Estándar | O2 | Adoptado | Al elegir persona jurídica el tipo propuesto es CUIT. |
 | RF-PER-028 | Historial de verificaciones de cada identificación (fuente, fecha, actor, resultado, evidencia). | AGR-010; BASE §97.1 | Estándar | O2 | Adoptado | La ficha muestra todas las verificaciones con su resultado y quién las hizo. |
@@ -234,7 +234,7 @@ Capabilities completas del módulo: `per.personas.{ver,crear,editar,exportar,reg
 |---|---|---|---|---|---|---|
 | RF-PER-040 | Alta de titular sobre una persona existente o nueva, con número de titular secuencial único sin colisiones concurrentes. | CAT `SOCIOS`; RN-06 §2 `GetIdSocio`; Duda 22.7; INV `abm_Socios` | Núcleo | O2 | Adoptado | Dos altas simultáneas obtienen números distintos y consecutivos de la secuencia del tenant. |
 | RF-PER-041 | Número de titular manual opcional, controlando unicidad. | V2 2660; RN-06 §2 `ValidarNumeroAsociado`, §3.1 `Existe_TitularConCodigo` | Estándar | O2 | Ajustado (DEC-017): el número manual se admite solo en la migración (T07 conserva `COD_SOC`); en la operación el número sale siempre de la secuencia | Un número manual repetido se rechaza; fuera de una corrida de migración el ingreso manual no está disponible. |
-| RF-PER-042 | Series de numeración del titular (única, o separada por asociados y no asociados). | V2 32, V2 2673 | Estándar | O2 | Adoptado (DEC-017: secuencia única por tenant con atributo de tipo; antes A validar PA-PER-15) | Con serie única, el número no cambia cuando la persona se asocia o deja de ser asociada. |
+| RF-PER-042 | Series de numeración del titular (única, o separada por asociados y no asociados). | V2 32, V2 2673 | Estándar | O2 | Adoptado (DEC-017, DEC-127; PA-PER-15) | Serie única confirmada por stakeholder; el número no cambia cuando la persona se asocia o deja de ser asociada. |
 | RF-PER-043 | Estados del titular (solicitante, activo, dado de baja), fecha de alta, fecha de baja, causa de baja de catálogo y detalle. | CAT `SOCIOS` (ALTA, BAJA, CAUSA, CAU_BAJA); RN-06 §5; INV `abmCausas` | Núcleo | O2 | Adoptado | La baja exige causa del catálogo y queda en la historia con fecha efectiva. |
 | RF-PER-044 | Mostrar los vínculos de asociado desde M17, **uno por entidad jurídica** (DEC-096): por cada membresía de la persona, entidad jurídica (`legalEntityId`, nombre corto de `legalEntities` de T04), número de asociado, estado y fecha de ingreso, sin gestionar capital ni asamblea. Una persona socia de la cooperativa y afiliada de la mutual muestra dos vínculos. Con una sola entidad jurídica (PRM-CFG-039 = `false`) se muestra un único vínculo sin el nombre de la entidad. Los vínculos se filtran por la dimensión entidad jurídica del alcance del usuario (T02 RF-IAM-065; M17 RF-INS-015). *Reemplazado (10-11-2026, DEC-096): "Mostrar el vínculo de asociado (número de asociado, estado, fecha de ingreso) desde M17, sin gestionar capital ni asamblea."* | BASE §3; AGR-029; CAT `SOCIOS` (ACTIVO, NUM_SOC, ACCIONES, ACTA); DEC-096 | Núcleo | O2 | Informado | La ficha muestra "Asociado N° 1234, activo" leído de M17; editarlo abre M17. Una persona con membresía en COOP (N° 1001) y en MUTUAL (N° 1001) muestra "COOP — Asociado N° 1001, activo" y "MUTUAL — Afiliado N° 1001, activo"; un usuario con alcance `[MUTUAL]` ve solo el segundo. |
 | RF-PER-045 | Dar de baja al titular con controles: servicios activos, capital integrado (consulta a M17), titular sin cuentas, relaciones en otras cuentas; con solicitud de baja imprimible. | RN-06 §5 `PermiteDardeBaja`; V2 340, V2 337, V2 2633, V2 2571, V2 2580; INV `abm_Socios.DarDeBaja`, `frmTitulares.Imprimir_SolicitudBaja` | Núcleo | O2 | Adoptado | Con un contrato activo y la política por defecto, la baja se rechaza con la lista de contratos; la constancia se genera con la plantilla configurada. |
@@ -362,7 +362,7 @@ Capabilities completas del módulo: `per.personas.{ver,crear,editar,exportar,reg
 | ID | Requisito | Origen | Prioridad | Ola | Estado | Criterio de aceptación |
 |---|---|---|---|---|---|---|
 | RF-PER-132 | Transferir una cuenta completa a otro titular (existente o nuevo) con validaciones (deuda, titular destino de baja, bloqueos) y efectos (contratos, grupos, débitos, IIBB, adherentes). | RN-06 §7 `TransferirCuenta`; V2 427, V2 2552; INV `frmTranferenciaCuenta`, `abm_Socios.transferirToolStripMenuItem` | Núcleo | O2 | Adoptado | La cuenta pasa al titular B con fecha efectiva; los comprobantes previos siguen a nombre de A. |
-| RF-PER-133 | Cambio de titularidad de un contrato con fecha efectiva, preservando deuda e historia en el titular anterior; M02 ejecuta sobre el contrato. | BASE §4; DFA M3 mejora "Cambio de titularidad"; RN-06 §7 `TransferirServicio`; INV `frmTranferenciaServicio` | Núcleo | O4 | A validar (PA-PER-06, PA-PER-07) | Tras el cambio, el período anterior factura a A y el siguiente a B; la deuda de A queda en A. |
+| RF-PER-133 | Cambio de titularidad de un contrato con fecha efectiva, preservando deuda e historia en el titular anterior; M02 ejecuta sobre el contrato (clonado, DEC-124); validación de cuenta al día (DEC-123). | BASE §4; DFA M3 mejora "Cambio de titularidad"; RN-06 §7 `TransferirServicio`; INV `frmTranferenciaServicio` | Núcleo | O4 | Adoptado (DEC-045, DEC-123, DEC-124; PA-PER-06, PA-PER-07) | Tras el cambio, el período anterior factura a A y el siguiente a B; la deuda de A queda en A; con deuda vencida el cambio se bloquea salvo autorización. |
 | RF-PER-134 | Iniciar desde la ficha la transferencia de capital entre titulares; la ejecuta M17. | RN-06 §7 `TransferirCapital`; INV `frmTranferenciaCapital` | Estándar | O10 | Adoptado | La operación aparece en el registro de transferencias con el resultado de M17. |
 | RF-PER-135 | Simular los efectos antes de confirmar: deuda que queda en origen, conceptos a cobrar por transferencia (M04), cambios de IIBB, débitos automáticos, adherentes, grupo de facturación, relaciones y bloqueos. | RN-06 §7, §23.6 `ValidacionAdvertencia_IIBB`; V2 2782 | Núcleo | O2 | Adoptado | La simulación lista cada efecto; confirmar sin simular no es posible. |
 | RF-PER-136 | Aprobación según política y ejecución idempotente con reversión controlada. | AGR-003, AGR-016 | Núcleo | O2 | Adoptado | Repetir la ejecución con la misma `Idempotency-Key` no duplica efectos; revertir deja ambos hechos en la historia. |
@@ -401,7 +401,7 @@ Capabilities completas del módulo: `per.personas.{ver,crear,editar,exportar,reg
 |---|---|---|---|---|---|---|
 | RF-PER-155 | Detectar posibles duplicados al alta y en un proceso periódico, con puntaje por documento, CUIT/CUIL (incluido DNI extraído del CUIL), nombre fonético, fecha de nacimiento, contacto y domicilio. Las personas `documentPending` no participan del puntaje por documento ni por CUIT/CUIL; se comparan por nombre fonético y domicilio y la coincidencia se informa como aviso (RN-PER-136, DEC-099). El mismo motor atiende el alta asistida desde los maestros de rol (RF-PER-174, DEC-097). | BASE §3 "Detectar posibles duplicados"; RN-06 §23.5 `Verificar_Persona_Cargada`; DEC-097; DEC-099 | Núcleo | O2 | Informado | Dos personas con igual DNI y apellido similar generan un caso de duplicado. |
 | RF-PER-156 | Bandeja de duplicados con decisión registrada: "no es la misma persona" o "es la misma persona". | BASE §3 CU-03 excepción | Núcleo | O2 | Informado | Descartar un caso evita que vuelva a proponerse salvo nuevo dato. |
-| RF-PER-157 | Fusión solo con acción autorizada y aprobación, reasignando referencias por eventos, dejando la persona absorbida como "fusionada" y permitiendo reversión. | BASE §3; AGR-006 apéndice 5.2 | Núcleo | O2 | A validar (PA-PER-10) | Tras la fusión, la búsqueda del DNI lleva a la persona sobreviviente y la ficha muestra la fusión en la historia. |
+| RF-PER-157 | Fusión solo con acción autorizada y aprobación, reasignando referencias por eventos, dejando la persona absorbida como "fusionada" y permitiendo reversión. | BASE §3; AGR-006 apéndice 5.2; DEC-163 | Núcleo | O2 | Adoptado (DEC-163; PA-PER-10) | Tras la fusión, la búsqueda del DNI lleva a la persona sobreviviente y la ficha muestra la fusión en la historia. |
 | RF-PER-158 | Nunca fusionar ni mostrar coincidencias entre tenants, ni fusionar por coincidencia de correo o DNI sin acción autorizada. | BASE §3 requisito multitenant; AGR-006 | Núcleo | O2 | Informado | La detección nunca consulta datos de otro tenant (prueba de aislamiento). |
 
 ### 5.15 Privacidad y vínculo usuario–persona
@@ -441,7 +441,7 @@ Convención de la columna Decisión: **Replicar** (igual que ProCoop), **Mejorar
 | RN-PER-002 | Cada cooperativa tiene su padrón propio; una coincidencia de nombre, documento o correo entre cooperativas no autoriza consultar ni fusionar registros. | Una base por cooperativa (deuda técnica). | Reemplazar: base compartida con `tenantId` obligatorio y plugin que impide consultas sin tenant (DEC-002); la detección de duplicados nunca cruza tenants. | — | — |
 | RN-PER-003 | Persona, titular, asociado, empleado, usuario de acceso, pagador, ocupante, propietario, representante, beneficiario y adherente son roles distintos; ninguno implica otro. | `SOCIOS` mezcla titular comercial y asociado (`ACTIVO`, `NUM_SOC`). | Mejorar: titular en `holders`, asociado en M17, ocupación/propiedad en `relationships` (CTR-PER-02). | — | — |
 | RN-PER-004 | Ser asociado no activa una prestación; dar de baja un servicio no produce egreso de asociado ni devolución de capital. | No explícito. | Adoptar (BASE §3 límite; AGR-029). | — | — |
-| RN-PER-005 | Unicidad de identificación por tipo y número dentro del tenant, con excepción solo por política y aprobación. | `Existe_TitularDocumento` (`clsSocios.cs:874`): no se admite el mismo tipo y número; V2 2077 lo permite; V2 3196 solo si el socio anterior está de baja o inactivo. | Mejorar: índice único parcial sobre identificaciones activas; excepción registrada con motivo y aprobador (PA-PER-02). Las personas `documentPending` no tienen identificación y quedan fuera del índice hasta regularizarse (RN-PER-136, DEC-099). | PRM-PER-010, PRM-PER-011 | — |
+| RN-PER-005 | Unicidad de identificación por tipo y número dentro del tenant, con excepción solo por política y aprobación; en migración duplicados permitidos hasta saneamiento (DEC-121). | `Existe_TitularDocumento` (`clsSocios.cs:874`): no se admite el mismo tipo y número; V2 2077 lo permite; V2 3196 solo si el socio anterior está de baja o inactivo. | Mejorar: índice único parcial sobre identificaciones activas operativo tras corte comercial PER; excepción registrada con motivo y aprobador (DEC-044, DEC-121). Las personas `documentPending` no tienen identificación y quedan fuera del índice hasta regularizarse (RN-PER-136, DEC-099). | PRM-PER-010, PRM-PER-011 | — |
 | RN-PER-006 | DNI y CUIT/CUIL de una misma persona se relacionan solo con verificación; no se presume equivalencia. | `CrearPersona` genera el CUIT desde DNI y sexo (`Impuestos.GenerarCuit`) y lo guarda en `PERSONAS.CDI`. | Mejorar: el valor calculado se propone como "no verificado" (PA-PER-04). | PRM-PER-012 | Algoritmo de `GenerarCuit` (Duda 22.1). |
 | RN-PER-007 | El CUIT/CUIL debe tener 11 dígitos, prefijo válido (20, 23, 24, 27 para personas humanas; 30, 33, 34 para jurídicas) y dígito verificador módulo 11 con pesos 5-4-3-2-7-6-5-4-3-2; si el resto da 10 se usa el prefijo 23 (o 33) con el dígito que corresponda. | `Impuestos.ValidaCuit` en `CapaNucleo` (no revisado). | Mejorar: validador compartido en `packages/shared/fiscal` con pruebas por prefijo y caso del dígito 10. | — | Comparar con `ValidaCuit` (Duda 22.1). |
 | RN-PER-008 | La CUIT es obligatoria cuando la condición IVA de la cuenta la requiere; se exige al habilitar la contratación efectiva o la emisión, no al registrarse. | `Validar_Titular` (`:917`): si `SITIVA.REQ_CUIT`, la cuenta exige CUIT. | Replicar en el momento correcto (BASE §67, §83; CTR-PER-19). | — | — |
@@ -520,7 +520,7 @@ Convención de la columna Decisión: **Replicar** (igual que ProCoop), **Mejorar
 | RN-PER-059 | Un domicilio completo tiene calle, número, localidad, provincia y código postal; se admiten "sin número" y domicilios rurales con referencias, marcados como tales. | `Validar_Domicilio` (`:1450`). | Mejorar (BASE §77). | — | — |
 | RN-PER-060 | No existe unicidad por domicilio + servicio; un domicilio puede tener varios contratos del mismo servicio con titulares distintos. | No hay unicidad; V2 2710 "Validar mismo domicilio para el servicio" (sin lectura directa). | Replicar sin unicidad (TIT-002); V2 2710 se interpreta como advertencia. | PRM-PER-051 | V2 2710. |
 | RN-PER-061 | Compartir domicilio no autoriza mostrar facturas ni gestiones ajenas, agrupar deuda entre personas ni cortar otra conexión. | No aplica. | Adoptar (BASE §83). | — | — |
-| RN-PER-062 | Al dar de alta o cambiar de titular en un domicilio o inmueble con deuda de otras cuentas (mismo domicilio o misma nomenclatura catastral), se advierte sin revelar a terceros el detalle; el bloqueo es opcional por política validada. | `Validar_DeudaDomicilio` (`clsSocios_Capital.cs:227-279`) avisa si otra cuenta con el mismo domicilio o catastro tiene deuda; V2 2669 solo deuda vencida; V2 2482 y 2668 (pregunta). | Mejorar (PA-PER-03; CTR-PER-04). | PRM-PER-052..PRM-PER-054 | — |
+| RN-PER-062 | Al dar de alta o cambiar de titular en un domicilio o inmueble con deuda de otras cuentas (mismo domicilio o misma nomenclatura catastral), se advierte sin revelar a terceros el detalle; el bloqueo es opcional por política validada; **con confirmación explícita del operador o del titular la operación continúa** (DEC-122). En ELE y gas natural por red no bloquea conexión por deuda ajena (DEC-140). | `Validar_DeudaDomicilio` (`clsSocios_Capital.cs:227-279`) avisa si otra cuenta con el mismo domicilio o catastro tiene deuda; V2 2669 solo deuda vencida; V2 2482 y 2668 (pregunta). | Adoptado (DEC-122, DEC-140; PA-PER-03; CTR-PER-04). | PRM-PER-052..PRM-PER-054 | — |
 | RN-PER-063 | El punto de prestación es distinto del domicilio personal, fiscal y postal. Copiar el domicilio de la cuenta a sus contratos solo ocurre por acción explícita o política. | `Act_Domicilio_Sersoc` (`:3001`) copia a pedido; V2 2461 actualiza los servicios al modificar la cuenta. | Replicar como acción explícita; la política propone la copia y pide confirmación. | PRM-PER-055 | — |
 | RN-PER-064 | El traslado técnico se ejecuta al cerrar la OT: el punto toma el domicilio nuevo de la OT; si la OT lo indica, también cambia el domicilio de las personas adherentes. | `Actualizar_Domicilio_SERSOC` (`:2197`); `DOM_PER` (`clsTecnica.cs:1347-1360`); `Actualizar_Domicilio_PERSONAS` (`clsPersonas.cs:242`). | Replicar consumiendo `tec.workOrder.closed`. | — | — |
 | RN-PER-065 | El domicilio de impresión se arma con el formato configurado (piso, departamento, barrio, código postal). | `GetDomicilio`, `GetDescripcion` (`clsCuentas.cs:721`); V2 2918. | Replicar. | PRM-PER-056 | — |
@@ -576,8 +576,8 @@ Convención de la columna Decisión: **Replicar** (igual que ProCoop), **Mejorar
 | RN-PER-100 | Cambiar el titular no reescribe el pasado: cada cargo y documento conserva el titular vigente cuando se generó. | No explícito (copia del `SERSOC`). | Adoptar (BASE §4). | — | — |
 | RN-PER-101 | La deuda del titular anterior no se reasigna automáticamente; solo se asume por convenio expreso de M08 con consentimiento del nuevo responsable. | No traslada deuda; frena con aviso de deuda en el domicilio. | Adoptar (BASE §4; DEC-045). | — | — |
 | RN-PER-102 | Transferir una cuenta la mueve con sus contratos al titular destino con fecha efectiva; si el origen tiene capital, se pregunta si se conserva (lo resuelve M17); si el origen queda sin cuentas, se propone su baja. | `TransferirCuenta` (`:1268`), `ConservarCapital` (`:1332`), V2 2324. | Mejorar (simulación y aprobación). | PRM-PER-008 | — |
-| RN-PER-103 | Según política, no se transfiere una cuenta con deuda, ni a titulares dados de baja. | V2 427, V2 2552. | Replicar. | PRM-PER-075, PRM-PER-076 | — |
-| RN-PER-104 | Transferir un contrato (cambio de titularidad) crea por defecto un contrato nuevo en la cuenta destino con fecha de alta = fecha efectiva (o la original si se pide "mantener fecha"); el contrato de origen se cierra y queda "no vigente". La alternativa "mover" se descarta. | `TransferirServicio` (`:3312`): modo clonado por defecto, modo "eliminar" mueve; V2 2541 deja el viejo en condición 5; V2 422. | Mejorar (PA-PER-07); la ejecución sobre el contrato es de M02. | PRM-PER-077, PRM-PER-078 | — |
+| RN-PER-103 | Según política, no se transfiere una cuenta con deuda (por defecto bloqueo — DEC-123), ni a titulares dados de baja. | V2 427, V2 2552. | Adoptado (DEC-123; PA-PER-06). | PRM-PER-075, PRM-PER-076 | — |
+| RN-PER-104 | Transferir un contrato (cambio de titularidad) **siempre** crea un contrato nuevo en la cuenta destino con fecha de alta = fecha efectiva (o la original si se pide "mantener fecha"); el contrato de origen se cierra y queda "no vigente". La alternativa "mover" se descarta (DEC-124). | `TransferirServicio` (`:3312`): modo clonado por defecto, modo "eliminar" mueve; V2 2541 deja el viejo en condición 5; V2 422. | Adoptado (DEC-124; PA-PER-07); la ejecución sobre el contrato es de M02. | PRM-PER-077, PRM-PER-078 | — |
 | RN-PER-105 | En el cambio de titularidad se transfieren línea telefónica, beneficiarios, vivienda, mediciones múltiples y propiedades; los equipos y aprovisionamiento se sincronizan con M10/M13. | `TransferirServicio` transfiere teléfono, beneficiarios, vivienda, `MEDSOC` y propiedades; sincroniza AION. | Delegar a M02/M10; PER orquesta. | — | — |
 | RN-PER-106 | Según política, pueden transferirse contratos dados de baja. | V2 2599. | Replicar. | PRM-PER-079 | — |
 | RN-PER-107 | Las transferencias pueden generar cargos de transferencia (tipo 7) que define M04. | `TipoConceptoCobrar` 7; V2 2782. | Delegar a M04 por el evento `per.transfer.executed`. | PRM-PER-080 | — |
@@ -591,7 +591,7 @@ Convención de la columna Decisión: **Replicar** (igual que ProCoop), **Mejorar
 |---|---|---|---|---|---|
 | RN-PER-111 | Cada cambio conserva fecha efectiva, fecha de registro, origen y motivo; las consultas históricas declaran qué fecha interpretan. | `SUMSOC_HST`/`SERSOC_HST` guardan copias completas (`GuardarHistorial`). | Reemplazar por `perRevisions` bitemporal (CTR-PER-09). | — | — |
 | RN-PER-112 | Corregir un dato que se usó en un documento emitido no modifica ese documento. | No explícito. | Adoptar (AGR-010). | — | — |
-| RN-PER-113 | Nunca se fusionan personas automáticamente; la fusión requiere caso de duplicado, decisión "misma persona", propuesta y aprobación. | `UnificarEntidades` (`:5496`) unifica localidades, calles, barrios, cuentas contables y contactos conservando el identificador menor y borrando los demás. | Reemplazar para personas (CTR-PER-11); la unificación de calles/barrios/localidades es de T04 y la de cuentas contables de M15. | PRM-PER-082 | — |
+| RN-PER-113 | Nunca se fusionan personas automáticamente; la fusión requiere caso de duplicado, decisión "misma persona", propuesta y aprobación por un usuario distinto del solicitante (`PRM-PER-082`, DEC-163). | `UnificarEntidades` (`:5496`) unifica localidades, calles, barrios, cuentas contables y contactos conservando el identificador menor y borrando los demás. | Reemplazar para personas (CTR-PER-11); la unificación de calles/barrios/localidades es de T04 y la de cuentas contables de M15. | PRM-PER-082, PRM-PER-099 | Adoptado (DEC-163; PA-PER-10) |
 | RN-PER-114 | La persona absorbida queda "fusionada" con puntero a la sobreviviente; las referencias se reasignan por eventos; la reversión restaura las referencias registradas. | Borrado físico de duplicados. | Reemplazar. | — | — |
 | RN-PER-115 | No hay borrado físico de cuentas, titulares ni personas con historia; solo se elimina un borrador sin movimientos. | `EliminarCuenta` (`OpcionesEspeciales.cs:183`) borra en cascada cuenta, facturas, consumos y capital. | Descartar (seguridad e integridad). | — | — |
 | RN-PER-116 | Eliminar una cuenta de acceso no destruye datos de negocio; la supresión se compatibiliza con la conservación fiscal y contable. | No aplica. | Adoptar (AGR-033). | — | — |
@@ -1327,7 +1327,8 @@ No hay transición hacia `documentPending` fuera de la migración.
 
 1. Alta de inmueble: domicilio, nomenclatura de seis partes normalizada (RN-PER-072), partida, frentes, superficies, coeficientes, unidades funcionales; se verifica unicidad de la nomenclatura activa (RN-PER-073).
 2. Al crear un contrato, M02 pide a PER un punto de prestación: se reutiliza uno existente en la misma dirección o se crea uno nuevo; se vincula el inmueble si el servicio lo exige (RN-PER-074).
-3. Se valida deuda en el domicilio o en el mismo catastro (RN-PER-062): resultado `none`, `warning` (sin revelar detalle a quien no tiene permiso) o `blocking` (solo si la política validada lo indica).
+3. Se valida deuda en el domicilio o en el mismo catastro (RN-PER-062, DEC-122): resultado `none`, `warning` (sin revelar detalle a quien no tiene permiso) o `blocking` (solo si la política validada lo indica). Ante `warning`, si `PRM-PER-053b` está activo, el operador o el titular pueden confirmar y continuar.
+4. Si el servicio está en `PRM-PER-102`, M02 no confirma el contrato hasta que el domicilio de prestación tenga `geo.status` distinto de `pending` (DEC-126).
 
 ### 9.5 Relaciones, representaciones y autorizaciones (AGR-007; RF-PER-099..108)
 
@@ -1765,8 +1766,9 @@ Todos se administran en PAN-PER-22 mediante el motor de T04, con historia y audi
 | PRM-PER-049 | `per.accounts.allowNoLateFee` | bool | tenant | `false` | Permitir marca "no cobrar recargo". | V2 3135 |
 | PRM-PER-050 | `per.accounts.noLateFeeRequiresApproval` | bool | tenant | `true` | La marca requiere autorización. | V2 3162 |
 | PRM-PER-051 | `per.addresses.sameAddressSameServiceLevel` | enum `off`, `warn` | tenant/servicio | `warn` | Aviso de otro contrato del mismo servicio en el mismo domicilio (nunca bloquea). | V2 2710 |
-| PRM-PER-052 | `per.addresses.debtCheck` | enum `off`, `warn`, `block` | tenant/servicio | `warn` | Control de deuda en domicilio o catastro (PA-PER-03). | V2 2482 |
+| PRM-PER-052 | `per.addresses.debtCheck` | enum `off`, `warn`, `block` | tenant/servicio | `warn` | Control de deuda en domicilio o catastro (DEC-122; PA-PER-03). `block` solo con validación legal. | V2 2482 |
 | PRM-PER-053 | `per.addresses.debtCheckAsk` | bool | tenant | `true` | Pedir confirmación al operador ante advertencia. | V2 2668 |
+| PRM-PER-053b | `per.addresses.debtCheckAllowProceedOnAck` | bool | tenant | `true` | Si hay advertencia de deuda en domicilio/catastro, permitir continuar alta o cambio cuando el operador o el titular confirman (DEC-122). | — |
 | PRM-PER-054 | `per.addresses.debtCheckOnlyOverdue` | bool | tenant | `true` | Considerar solo deuda vencida. | V2 2669 |
 | PRM-PER-055 | `per.addresses.proposeCopyToContracts` | bool | tenant | `false` | Proponer copiar el domicilio de la cuenta a los contratos (con confirmación). | V2 2461 |
 | PRM-PER-056 | `per.addresses.printFormat` | object `{ includeFloor, includeUnit, includeNeighborhood, includePostalCode, template }` | tenant | todo `true` | Formato del domicilio impreso. | V2 2918 |
@@ -1788,14 +1790,14 @@ Todos se administran en PAN-PER-22 mediante el motor de T04, con historia y audi
 | PRM-PER-072 | `per.adherents.transferMode` | enum `copyInactive`, `copyActive`, `closeAtOrigin` | tenant/servicio | `copyActive` | **Reemplazado por PRM-SOC-012 (valores `end`/`keep`; `copyInactive` equivale a `end` y `closeAtOrigin` a `end` sin borrado; default de M18 `end`)** (HUECO-TRV-01; no se configura en M01). Texto original: Adherentes en transferencias. | V2 2291 |
 | PRM-PER-073 | `per.blocks.cashPaymentDefaultMode` | enum `deny`, `requireApproval`, `warn` | tenant | `requireApproval` | Modo por defecto del efecto `cashPayment` (PA-PER-16); efectos habilitados. | `BLO_CAJ` |
 | PRM-PER-074 | `per.documents.assignActionsToRequirements` | bool | tenant | `true` | Habilitar acciones tipadas en requisitos. | V2 2509 |
-| PRM-PER-075 | `per.transfers.blockAccountWithDebt` | enum `off`, `warn`, `block` | tenant | `warn` | Transferir cuenta con deuda. | V2 427 |
+| PRM-PER-075 | `per.transfers.blockAccountWithDebt` | enum `off`, `warn`, `block` | tenant | `block` | Transferir cuenta o cambiar titularidad con deuda (DEC-123; PA-PER-06). | V2 427 |
 | PRM-PER-076 | `per.transfers.allowToClosedHolders` | bool | tenant | `false` | Transferir a titulares de baja. | V2 2552 |
 | PRM-PER-077 | `per.transfers.originContractStatus` | enum `notInForce` | tenant | `notInForce` | Estado del contrato de origen al transferir (fijo; se documenta por trazabilidad). | V2 2541 |
 | PRM-PER-078 | `per.transfers.deleteOriginContract` | — | — | Descartado | El contrato de origen nunca se elimina (PA-PER-07). | V2 422 |
 | PRM-PER-079 | `per.transfers.allowClosedContracts` | bool | tenant | `false` | Transferir contratos dados de baja. | V2 2599 |
 | PRM-PER-080 | `per.transfers.chargeConcepts` | bool | tenant/servicio | `true` | Generar cargos de transferencia (M04). | V2 2782 |
 | PRM-PER-081 | `per.transfers.approvalRequired` | object por tipo `{ accountTransfer, ownershipChange, capitalTransfer, relocation, payerChange, succession }` → bool | tenant | `ownershipChange` y `succession` = `true` | Aprobación por tipo. | — |
-| PRM-PER-082 | `per.duplicates.policy` | object `{ threshold: int, blockCreateAbove: int, mergeRequiresSecondUser: bool }` | tenant | `{ 70, 95, true }` | Umbral de candidatos y aprobación de fusión (PA-PER-10). | — |
+| PRM-PER-082 | `per.duplicates.policy` | object `{ threshold: int, blockCreateAbove: int, mergeRequiresSecondUser: bool }` | tenant | `{ 70, 95, true }` | Umbral de candidatos y aprobación de fusión (DEC-163; PA-PER-10). | — |
 | PRM-PER-083 | `per.portal.legacyWebKey` | — | — | Descartado | Clave web por socio o DNI (CTR-PER-12). | V2 914, V2 800 |
 | PRM-PER-084 | `per.transfers.makeDestinationPrincipal` | bool | tenant | `false` | La cuenta destino pasa a principal. | V2 3195 |
 | PRM-PER-085 | `per.search.activeOnlyByDefault` | bool | tenant | `true` | Buscar solo activos por defecto. | V2 2321 |
@@ -1808,13 +1810,14 @@ Todos se administran en PAN-PER-22 mediante el motor de T04, con historia y audi
 | PRM-PER-092 | `per.register.defaults` | object (columnas y filtros por defecto) | tenant | estándar | Padrón por defecto. | V2 50 |
 | PRM-PER-093 | `per.accounts.defaultDeliveryRoute` | object `{ zoneId, sectorId, routeOrder }` | tenant/sucursal | — | Zona, sector y recorrido de reparto por defecto. | V2 2031, V2 2032, V2 2033 |
 | PRM-PER-094 | `per.accounts.defaultDistrictSection` | ref | tenant/sucursal | — | Distrito y sección por defecto. | V2 2030 **[VERIFICAR]** |
-| PRM-PER-095 | `per.persons.minimumRegistrationData` | object `{ requireIdentifier: bool, requireContact: bool }` | tenant | `{ true, true }` | Datos mínimos de registro (PA-PER-11). | — |
+| PRM-PER-095 | `per.persons.minimumRegistrationData` | object (ver DEC-125) | tenant | ver DEC-125 | Datos mínimos de registro (DEC-125; PA-PER-11): `personType`, nombre o razón social, identificación principal, CUIT/CUIL, domicilio y localidad, teléfono, email, `birthDate` y `registeredSex` en persona humana. | — |
 | PRM-PER-096 | `per.relationships.portalGrantableActions` | array enum | tenant | `[view, pay]` | Acciones que el titular puede conceder desde la app (PA-PER-12). | — |
 | PRM-PER-097 | `per.relationships.portalGrantMinAge` | int | tenant | 18 | Edad mínima del autorizado desde la app. | — |
 | PRM-PER-098 | `per.expirations.noticeDays` | int | tenant | 30 | Días de aviso previo de vencimiento (documentos, relaciones, bloqueos). | — |
-| PRM-PER-099 | `per.duplicates.mergeRevertDays` | int | tenant | 30 | Plazo de reversión de fusión. | — |
+| PRM-PER-099 | `per.duplicates.mergeRevertDays` | int | tenant | 30 | Plazo de reversión de fusión (DEC-163; PA-PER-10). | — |
 | PRM-PER-100 | `per.privacy.retention` | object por categoría `{ years, action: anonymize/keep }` | tenant | definido por T08 | Conservación y anonimización (PA-PER-14). | — |
 | PRM-PER-101 | `per.geo.providers` | object `{ normalization: georef/google/catalog, map: google/osm, geocoding: georef/google }` | tenant | `{ georef, google, georef }` | Proveedores geográficos (DEC-046). | — |
+| PRM-PER-102 | `per.geo.mandatoryNormalizedAddressBeforeContract` | string[] (códigos capacidad M02) | tenant | `[ELE, GAS, AG, INT, TV]` | Verticales que exigen domicilio de prestación normalizado o confirmado antes del alta de contrato (DEC-126; PA-PER-13). | — |
 | PRM-PER-102 | `per.userLink.methods` | array enum + `{ maxAttempts, lockMinutes, codeTtlMinutes }` | tenant | `[invoiceCode, otpToRegisteredContact, inPerson]`, `{ 5, 15, 10 }` (alineado con RF-POR-179 de M19: código válido 10 minutos, bloqueo de 15 minutos tras el quinto fallo; default anterior `{ 5, 30, 15 }`) | Métodos de vinculación (DEC-043; intentos limitados con bloqueo temporal; RF-PER-173). | — |
 
 Parámetros relevados que **no** son de PER y se dejan referenciados: V2 2329 y V2 2507 (vía de ingreso de trámites, M09); V2 573, V2 2269, V2 2715, V2 2250, V2 2740, V2 2050, V2 343, V2 3034 (comportamiento de contratos y servicios, M02); V2 2428, 2429, 2430, 2616, 2608 (capital y credenciales, M17); V2 2623 (débito sin exigir datos, M07); PMovil 17 (bloqueo de pago web: se cubre con el efecto `webPayment`), PMovil 32 (adhesión a factura electrónica desde la web, M19 sobre `invoiceDelivery`), PMovil 46 (no subir cuentas sin servicios: descartado, no hay sincronización). V2 2286 "no utilizar guardado rápido" se descarta (RN-PER-124).
@@ -2111,7 +2114,7 @@ Conciliación final: informe por tenant con conteos origen/destino por tabla, di
 | CTR-PER-01 | DFA M3 y REL §2 (jerarquía Persona → Titular → Cuenta → Servicio) vs BASE §3–§4 (persona, asociado, inmueble, contrato) | ProCoop modela titular y cuenta; BASE habla de persona, asociado e inmueble sin cuenta explícita. | Se adoptan ambos: persona → titular → cuenta → grupo de facturación (M05) → contrato (M02) sobre punto de prestación e inmueble; asociado como relación de M17 (sección 2.3). | BASE manda en conceptos; DFA aporta estructura operativa no contradictoria. |
 | CTR-PER-02 | CAT `SOCIOS` (`ACTIVO`, `NUM_SOC`) vs BASE §3 y AGR-029 | En ProCoop "socio" mezcla titular comercial y asociado. | Titular en PER; asociado en M17; la ficha muestra ambos. | BASE/AGR sobre legacy. |
 | CTR-PER-03 | DFA M3 "cambio de titularidad preservando deuda" vs BASE §4 "no reasigna deuda" | Lectura posible de DFA: la deuda "sigue" al contrato. | La deuda queda en el titular anterior; asumirla requiere convenio de M08 (RN-PER-101, DEC-045). | BASE sobre DFA. |
-| CTR-PER-04 | RN-06 `Validar_DeudaDomicilio` (bloquea por deuda en domicilio/catastro) vs BASE §83 (no trasladar deuda entre convivientes) | Control legacy puede negar servicio por deuda ajena. | Advertencia sin revelar datos; bloqueo solo por política validada (PA-PER-03). | BASE sobre RN. |
+| CTR-PER-04 | RN-06 `Validar_DeudaDomicilio` (bloquea por deuda en domicilio/catastro) vs BASE §83 (no trasladar deuda entre convivientes) | Control legacy puede negar servicio por deuda ajena. | Advertencia sin revelar datos; bloqueo solo por política validada; continuar con confirmación (DEC-122; PA-PER-03). | BASE sobre RN. |
 | CTR-PER-05 | RN-06 `GenerarCuit` vs BASE §83 (relación DNI↔CUIT solo verificada) | ProCoop guarda el CUIL calculado como dato. | Se propone como no verificado (PA-PER-04). | BASE sobre RN. |
 | CTR-PER-06 | V2 2077 (permitir DNI duplicado) vs BASE §3 (una persona por tenant) | Política legacy permite duplicar. | Único con excepción aprobada y auditada (DEC-044). | BASE sobre parámetros. |
 | CTR-PER-07 | CAT `NOTA_SUM.BLO_CAJ`, `SUMSOC.BLOQUEAR_FAC_WEB`, `SUMNOFAC` vs DFA mejora "bloqueos tipados" | Bloqueos dispersos en notas y marcas. | Colección `blocks` con efectos tipados. | DFA mejora + AGR-002 sobre legacy. |
@@ -2150,15 +2153,16 @@ Conciliación final: informe por tenant con conteos origen/destino por tabla, di
 - **Opciones:** **A (Recomendada):** único, con excepción aprobada y motivo (casos de error de origen o documentos reemplazados). **B:** único sin excepciones. **C:** permitir duplicados con advertencia.
 - **Impacto:** se aplica A; la migración lista duplicados.
 - **Bloquea:** RF-PER-025, RN-PER-005, migración.
-- **Estado:** Respondida (DEC-044): opción A.
+- **Estado:** Respondida (DEC-044, matiz **DEC-121**; cuestionario Juan 2026-11): unicidad estricta en operación; duplicados y omisiones de documento tolerados solo en migración hasta saneamiento.
 
 ### PA-PER-03 — Deuda en el domicilio o catastro
 
 - **Pregunta:** ¿la deuda de otra cuenta en el mismo domicilio o inmueble puede impedir un alta o cambio de titular?
 - **Contexto:** `Validar_DeudaDomicilio` lo controla; BASE §83 prohíbe trasladar deuda entre convivientes; puede haber normativa local para casos de usurpación o fraude.
 - **Opciones:** **A (Recomendada):** advertir sin revelar el detalle a terceros; bloqueo opcional por servicio solo con política validada por asesoría legal. **B:** solo advertencia, nunca bloqueo. **C:** bloqueo como en ProCoop.
-- **Impacto:** se aplica A con `warn`.
-- **Bloquea:** RN-PER-062, API-PER-34, PRM-PER-052.
+- **Impacto:** se aplica A con `warn`; matiz stakeholder: no impedir conexión si el usuario exige continuar (**DEC-122**).
+- **Bloquea:** RN-PER-062, API-PER-34, PRM-PER-052, PRM-PER-053b.
+- **Estado:** Respondida (DEC-122).
 
 ### PA-PER-04 — CUIL calculado
 
@@ -2183,7 +2187,7 @@ Conciliación final: informe por tenant con conteos origen/destino por tabla, di
 - **Opciones:** **A (Recomendada):** queda en el titular saliente; el nuevo solo la asume mediante convenio expreso de M08 con su consentimiento. **B:** igual que A pero el cambio se bloquea si hay deuda (PRM-PER-075 = `block`). **C:** la deuda acompaña al contrato.
 - **Impacto:** se aplica A; C queda descartada por BASE.
 - **Bloquea:** RF-PER-133, RN-PER-101, M08.
-- **Estado:** Respondida (DEC-045): opción A.
+- **Estado:** Respondida (DEC-045, matiz operativo **DEC-123**): deuda en el saliente; cambio exige cuenta al día por defecto.
 
 ### PA-PER-07 — Clonar o mover el contrato al transferir
 
@@ -2192,6 +2196,7 @@ Conciliación final: informe por tenant con conteos origen/destino por tabla, di
 - **Opciones:** **A (Recomendada):** clonar siempre: contrato de origen `notInForce` y nuevo en la cuenta destino, con referencia mutua. **B:** mover conservando el identificador con una nueva vigencia de titular. **C:** configurable.
 - **Impacto:** se aplica A; M02 debe soportar la referencia origen–destino.
 - **Bloquea:** RN-PER-104, JOB-PER-07, M02.
+- **Estado:** Respondida (**DEC-124**; stakeholder: «crea un contrato nuevo»).
 
 ### PA-PER-08 — Efectos del fallecimiento
 
@@ -2215,13 +2220,15 @@ Conciliación final: informe por tenant con conteos origen/destino por tabla, di
 - **Opciones:** **A (Recomendada):** solicita un usuario, aprueba otro con `per.personas.unificar` (antes `per.personas.fusionar`); reversible durante 30 días (PRM-PER-099). **B:** un solo usuario con permiso. **C:** sin reversión.
 - **Impacto:** se aplica A.
 - **Bloquea:** RF-PER-157, JOB-PER-08.
+- **Estado:** Respondida (DEC-163): opción A; Juan respondió «??» (2026-11-28) — diseño cerrado con A hasta ratificación explícita en contrario.
 
 ### PA-PER-11 — Datos mínimos para registrar una persona
 
 - **Pregunta:** ¿qué datos son obligatorios al registrar una persona desde el portal o atención?
 - **Opciones:** **A (Recomendada):** nombre, una identificación y un contacto; DNI/CUIT verificado antes de contratar. **B:** solo nombre y contacto. **C:** todos los datos fiscales desde el inicio.
-- **Impacto:** se aplica A (PRM-PER-095).
+- **Impacto:** lista ampliada del stakeholder en **DEC-125** (PRM-PER-095).
 - **Bloquea:** CU-REG-01, RF-PER-001.
+- **Estado:** Respondida (DEC-125).
 
 ### PA-PER-12 — Autorizaciones otorgadas desde el portal
 
@@ -2235,9 +2242,9 @@ Conciliación final: informe por tenant con conteos origen/destino por tabla, di
 - **Pregunta:** ¿qué servicios se usan para normalizar, geocodificar y mostrar mapas?
 - **Contexto:** BASE §77 pide Google Maps y catálogo nacional; hay costos y términos de uso.
 - **Opciones:** **A (Recomendada):** Georef para normalización y geocodificación por altura; Google Maps para mapa y autocompletado con resultados confirmados. **B:** solo Google. **C:** solo catálogo propio de T04.
-- **Impacto:** se aplica A (PRM-PER-101).
-- **Bloquea:** JOB-PER-02, PAN-PER-06, T04.
-- **Estado:** Respondida (DEC-046): opción A.
+- **Impacto:** proveedores según **DEC-046**; matiz stakeholder en **DEC-126** (verticales con domicilio obligatorio normalizado).
+- **Bloquea:** JOB-PER-02, PAN-PER-06, T04, PRM-PER-102.
+- **Estado:** Respondida (DEC-046, DEC-126).
 
 ### PA-PER-14 — Conservación y anonimización
 
@@ -2253,7 +2260,7 @@ Conciliación final: informe por tenant con conteos origen/destino por tabla, di
 - **Opciones:** **A (Recomendada):** número de titular único en PER y número de asociado propio en M17. **B:** dos series de titular según condición de asociado. **C:** un solo número compartido.
 - **Impacto:** se aplica A; la migración conserva ambos números.
 - **Bloquea:** RF-PER-042, PRM-PER-002, M17.
-- **Estado:** Respondida (DEC-017, registrada como PA-CFG-P1-01): secuencia única por tenant con atributo de tipo; número manual solo en migración. El número de asociado sigue siendo propio de M17.
+- **Estado:** Respondida (DEC-017, **DEC-127**; stakeholder: serie «Una»): secuencia única por tenant con atributo de tipo; número manual solo en migración. El número de asociado sigue siendo propio de M17.
 
 ### PA-PER-16 — Bloqueo de cobro en caja
 

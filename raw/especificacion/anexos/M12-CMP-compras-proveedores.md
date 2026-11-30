@@ -177,7 +177,7 @@ Conducir la **adquisición de bienes y servicios** de la cooperativa y su **rela
 | ID | Requisito | Origen | Prioridad | Ola | Estado | Criterio de aceptación |
 |---|---|---|---|---|---|---|
 | RF-CMP-050 | Alta de OC: proveedor, fecha, forma y condición de pago, plazo y lugar de entrega, fecha de entrega (obligatoria si P2735), fecha estimada de pago (obligatoria si P2810), solicitante (usuario si P2447), firmante, departamento, moneda (modificable si P2323) y cotización, observaciones; ítems con producto o concepto, cantidad, bultos, precio, bonificación, alícuotas, fecha de entrega por línea. | CAT `OCOMPRA`, `NPEDIDO`, `IT_NPED`; RN-08 §7.4; RN-09 2323, 2335, 2447, 2735, 2810 | Estándar | O8 | Informado | Con P2335, una OC sin todos los campos obligatorios no se emite. |
-| RF-CMP-051 | Cada línea de OC identifica servicio, destino (depósito/OT/obra con P3101), centro de costo y, si abastece varios servicios, una **distribución explícita** (porcentaje o cantidad) que suma 100 % sin duplicar el total. | BASE §78 OPE-001, §80; RN-09 3101 | Núcleo | O8 | A validar (PA-CMP-14) | Una OC de ARS 40.000 compartida 50/50 entre INT y TV informa ARS 20.000 por servicio y ARS 40.000 en total. |
+| RF-CMP-051 | Cada línea de OC identifica servicio, destino (depósito/OT/obra con P3101), centro de costo y, si abastece varios servicios, una **distribución explícita** (porcentaje o cantidad) que suma 100 % sin duplicar el total; puede tomar por defecto un **modelo de imputación** (`purchaseAllocationTemplates`, DEC-155). | BASE §78 OPE-001, §80; RN-09 3101; DEC-155 | Núcleo | O8 | Adoptado (DEC-155, PA-CMP-14) | Una OC de ARS 40.000 compartida 50/50 entre INT y TV informa ARS 20.000 por servicio y ARS 40.000 en total. |
 | RF-CMP-052 | Aprobación de OC por bandas de monto y categoría en T11 (reemplaza P2377/P2382: "autorizada por defecto" o "pendiente si supera monto"), con capability y segregación; una OC no aprobada no se envía ni se recibe. | RN-08 §7.4 (autorización sin permiso); RN-09 2377, 2382; DFA M16 "Aprobaciones por monto"; MER-012 | Núcleo | O8 | Adoptado | Con banda "≥ ARS 500.000 requiere gerencia", una OC de ARS 600.000 queda `pendingApproval` hasta que gerencia apruebe. |
 | RF-CMP-053 | Enviar la OC al proveedor por mail con plantilla (P2905) y publicarla en el portal; el proveedor confirma recepción y fecha comprometida. | RN-09 2905; RN-08 §15.3 (`GetOrdenesAutorizadas`) | Estándar | O8 | Informado | La OC enviada registra fecha, canal y confirmación. |
 | RF-CMP-054 | OC abierta (marco) con precio y cantidad máximos por vigencia y **liberaciones** parciales (reemplaza la nota de pedido); consumo del saldo marco. | DFA M16 (Nota de Pedido); CAT `NPEDIDO`/`IT_NPED` | Estándar | O8 | A validar (PA-CMP-02) | Una liberación que supera el saldo del marco se rechaza. |
@@ -229,7 +229,7 @@ Conducir la **adquisición de bienes y servicios** de la cooperativa y su **rela
 | RF-CMP-090 | Conciliar automáticamente cada línea de factura con OC y recepción: cantidad facturada ≤ cantidad recibida (o conformada) + tolerancia; precio facturado = precio de OC ± tolerancia (porcentaje y monto); condiciones (moneda, plazo) iguales. | DFA M16 "Control de 3 vías"; AGR-027; BASE §19 "Controlar diferencias de cantidades y precios" | Núcleo | O8 | A validar (PA-CMP-04) | AGR-027: pedidos 10, recibidos 6, facturados 10 → excepción de cantidad por 4 y pago habilitado solo por 6 o bloqueado según política. |
 | RF-CMP-091 | Crear una excepción por cada diferencia fuera de tolerancia con tipo (cantidad, precio, condición, sin OC, sin recepción), importe en disputa, causa y decisión (aceptar, reclamar NC, rechazar) aprobada por T11. | AGR-027 ("cada diferencia está aprobada o pendiente con causa"); CU-19 Excepción | Núcleo | O8 | Adoptado | Ninguna factura con excepción abierta se incluye en una OP. |
 | RF-CMP-092 | Habilitación de pago: automática si la factura concilia sin excepciones abiertas; manual con capability `cmp.pago.habilitar` y motivo en los demás casos. Reemplaza P2201/P2457 ("pago autorizado / no autorizado / autorizar mayores a monto"). | RN-08 §4.1, §15.3 (`ActualizarPermitirPago` sin permisos); RN-09 2201, 2457 | Núcleo | O8 | A validar (PA-CMP-15) | Habilitar sin permiso devuelve 403. |
-| RF-CMP-093 | Compras sin OC: permitidas solo para categorías definidas (servicios públicos, impuestos, caja chica, gastos menores a un umbral), con aprobación posterior; informe de facturas sin OC. | RN-08 §7.1 ("el circuito no es obligatorio"), §15.3 (`GetComprobanteSinOrdenes`); AGR-027 ("tratamiento de compras sin orden previa") | Núcleo | O8 | A validar (PA-CMP-07) | Una factura sin OC fuera de las categorías crea excepción `withoutPO`. |
+| RF-CMP-093 | Compras sin OC: permitidas solo para categorías definidas (`PRM-CMP-085`: servicios públicos, impuestos y tasas, caja chica, montos bajo umbral), con **aprobación posterior**; si el importe ≥ `PRM-CMP-117` exige **aprobación previa** a registrar; informe de facturas sin OC. Las **obligaciones impositivas** recurrentes (IVA, SICORE, F.931, etc.) no se cargan como factura de proveedor: usan RF-CMP-156. | RN-08 §7.1 ("el circuito no es obligatorio"), §15.3 (`GetComprobanteSinOrdenes`); AGR-027; DEC-154 | Núcleo | O8 | Adoptado (DEC-154, PA-CMP-07) | Una factura sin OC fuera de las categorías crea excepción `withoutPO`. |
 | RF-CMP-094 | Tablero de conciliación: facturas conciliadas, con excepción, retenidas, habilitadas; recepciones sin factura (pendientes de facturar) y facturas sin recepción. | AGR-027; BASE §80 (reportes de conciliación) | Estándar | O8 | Adoptado | El tablero cuadra con el saldo de proveedores a la fecha de corte. |
 
 ### 5.9 Órdenes de pago
@@ -287,6 +287,8 @@ Compras recurrentes de insumos regulados (energía y gas) y de derechos de retra
 | RF-CMP-153 | Publicar el registro del comprobante mayorista (EVT-CMP-08) con `supplyKind` y rol de costo de abastecimiento para que M15 registre el costo por servicio (RN-CON-069); nunca se genera un cargo o recargo al usuario desde M12. | HUE-ELE-01; HUE-GAS-04; RN-CON-069; DEC-009 | Núcleo | O8 | Adoptado | El asiento de una factura mayorista imputa costo de abastecimiento del servicio ELE o GAS; anular el comprobante genera la reversión vinculada. |
 | RF-CMP-154 | Contratos de derechos de señales de TV por programadora: señales o paquetes alcanzados, precio por abonado activo, mínimo garantizado, moneda, vigencia y base de cómputo (PRM-CMP-115). | HUE-TV-01; M02 6.C.3 | Estándar | O10 | Adoptado | No se puede liquidar un período sin contrato vigente para la programadora. |
 | RF-CMP-155 | Liquidación mensual de derechos de señales (JOB-CMP-09): por programadora y paquete, cantidad de abonados activos según el informe de abonados activos por paquete de M02 a la fecha de corte (RF-CAT-116, API-CAT-56 `GET /api/admin/cat/reports/active-subscribers-by-package`), × precio por abonado, con el mínimo garantizado; genera la declaración para la programadora (exportable), queda en aprobación y, aprobada, publica EVT-CMP-17 para el devengamiento del costo en M15. La factura posterior de la programadora se concilia contra la liquidación (cantidad declarada contra facturada). | HUE-TV-01; AGR-027; RF-CAT-116; API-CAT-56 | Estándar | O10 | Adoptado | Con 1.200 abonados del paquete básico a ARS 150 y mínimo ARS 150.000, la liquidación es ARS 180.000; con 800 abonados es ARS 150.000 (mínimo). Una factura por 1.250 abonados genera excepción de cantidad por 50. |
+| RF-CMP-156 | **OP de obligación impositiva/tasa** (`paymentOrders.orderKind = taxObligation`, DEC-154): el tenant da de alta tipos en `taxObligationTypes` (código, descripción, cuenta contable en M15, organismo de destino opcional); la OP registra importe, período y tipo **sin** `supplierInvoices` asociadas y **excluida** del libro IVA compras (M06); genera deuda y publica asiento vía EVT-CMP-11 con la imputación del tipo; evita el patrón ProCoop de crear un proveedor ficticio por cada impuesto. | Consolidado stakeholder 2026-11; RN-08 §7.1; DEC-154 | Núcleo | O8 | Adoptado (DEC-154) | Una OP F.931 por ARS 500.000 no crea `IVACOM` ni aparece en IVA compras; el asiento usa la cuenta del tipo. |
+| RF-CMP-157 | **Modelos de imputación multi-servicio** (`purchaseAllocationTemplates`, DEC-155): por tenant, varios modelos por categoría de compra, rubro o concepto (ej. seguros); cada modelo define líneas `{ serviceId, pct }` que suman 100 %; al cargar OC o comprobante, el usuario elige un modelo y el sistema completa `allocation[]` validando el total; edición manual sigue permitida si sigue sumando 100 %. | BASE §78, §80; DEC-155 | Núcleo | O8 | Adoptado (DEC-155) | Modelo "Seguros 40/35/25" sobre una factura de ARS 100.000 reparte ARS 40.000 / 35.000 / 25.000; un modelo al 99 % no se publica. |
 
 ## 6. Reglas de negocio
 
@@ -338,7 +340,7 @@ Compras recurrentes de insumos regulados (energía y gas) y de derechos de retra
 | RN-CMP-044 | Control de 3 vías por línea: cantidad facturada acumulada ≤ recibida/conformada acumulada × (1 + tolerancia de cantidad); \|precio factura − precio OC\| ≤ máx(tolerancia %, tolerancia monto). | — | Mejorar (AGR-027) | `cmp.match.*` | — |
 | RN-CMP-045 | Con excepción abierta, la factura no se habilita para pago; con política "pagar lo conciliado", solo se habilita el importe conciliado. | — | Mejorar | `cmp.match.partialRelease` | — |
 | RN-CMP-046 | Habilitación de pago: automática solo por conciliación; manual con capability y motivo. | P2201 (1 todas, 2 ninguna, 3 hasta P2457) y `Admin_FA_PerPago`; `ActualizarPermitirPago` sin permisos. | Reemplazar | P2201, P2457 | — |
-| RN-CMP-047 | Compras sin OC solo en categorías habilitadas; el resto genera excepción. | Circuito no obligatorio. | Reemplazar (AGR-027) | `cmp.noPoCategories` | — |
+| RN-CMP-047 | Compras sin OC solo en categorías habilitadas (`cmp.noPoCategories`); el resto genera excepción `withoutPO`. Importe ≥ `PRM-CMP-117` exige aprobación previa; por debajo, aprobación posterior según RF-CMP-093. Las obligaciones impositivas recurrentes van por OP `taxObligation`, no por factura sin OC (DEC-154). | Circuito no obligatorio. | Reemplazar (AGR-027; DEC-154) | `cmp.noPoCategories`, PRM-CMP-117 | — |
 | RN-CMP-048 | Facturas pendientes de pago: saldo ≠ 0, habilitadas, sin excepción abierta, no anuladas. | `GetPendientesDePago`: saldo ≠ 0 y estado vacío. | Mejorar | — | — |
 | RN-CMP-049 | En la OP, cada aplicación ≤ saldo; saldo < 0,01 se considera cancelado. | `ProcesarDetallesOP`. | Replicar | — | — |
 | RN-CMP-050 | No se pisa el vencimiento de la factura al pagar. | Pisa `VENCE1` con la fecha de hoy. | Corregir | — | — |
@@ -367,6 +369,8 @@ Compras recurrentes de insumos regulados (energía y gas) y de derechos de retra
 | RN-CMP-073 | Una factura mayorista de energía o gas no se habilita para pago mientras tenga renglones sin control contra la medición propia de M03 o excepciones `meteringMismatch`/`meteringMissing` sin decidir; la medición de M03 es la referencia y M12 no la modifica. | Sin control automatizado relevado (FACT_EPEC informado en M06 §2). | Nuevo (HUE-ELE-01, HUE-GAS-04) | PRM-CMP-113, PRM-CMP-114 | Tolerancias habituales con el mayorista |
 | RN-CMP-074 | La compra mayorista y los derechos de señales son costo del servicio (RN-CON-069): no se trasladan como recargo ni cargo al usuario y su efecto tarifario, si lo hay, lo decide M04 por su propio circuito. | BASE §87 | Replicar (HUE-ELE-01, HUE-GAS-04, HUE-TV-01) | — | — |
 | RN-CMP-075 | La liquidación de derechos de señales usa únicamente el informe de abonados activos por paquete de M02 a la fecha de corte; M12 no cuenta contratos por su cuenta. Una liquidación aprobada no se recalcula: las correcciones posteriores se liquidan como ajuste en el período siguiente con referencia a la original. | Derechos de señales "a relevar por tenant" (M02 6.C.3). | Nuevo (HUE-TV-01) | PRM-CMP-115, PRM-CMP-116 | Base de cómputo exigida por cada programadora |
+| RN-CMP-076 | OP de obligación impositiva (`orderKind = taxObligation`): (1) cada línea referencia un `taxObligationTypeId` activo con cuenta contable en M15; (2) no admite `applications[]` a facturas ni entra al libro IVA compras; (3) el beneficiario puede ser organismo recaudador (persona en M01) o texto del tipo, sin inventar proveedor comercial; (4) la aprobación sigue las bandas T11 de toda OP. | ProCoop: proveedor por impuesto y comprobante no fiscal | Nuevo (DEC-154) | `taxObligationTypes` | Cuentas por tipo de obligación |
+| RN-CMP-077 | Distribución multi-servicio: (1) si una línea de OC, recepción o factura abastece más de un servicio, `allocation[]` es obligatorio y la suma de `pct` o de importes prorrateados es 100 %; (2) puede precargarse desde `purchaseAllocationTemplates` (DEC-155); (3) un modelo inactivo o con totales ≠ 100 % no se ofrece; (4) M15 y compromisos (M14) reciben la distribución explícita en los eventos de M12. | BASE §80; RN-09 3101 | Mejorar (DEC-155) | PRM-CMP-031 | Modelos por tipo de compra (seguros) |
 
 ## 7. Modelo de datos
 > **Barrido C-05 (DEC-111).** En las tablas de este capítulo los tipos objetivo son **Azure SQL** (columnas `uniqueidentifier`, `DECIMAL`, `DATETIME2`, etc.; ver `07-ddl`). Menciones puntuales de Mongo/Mongoose/BullMQ sin tipo de columna = **comparativa histórica** Connectia, sin efecto en build.
@@ -508,8 +512,10 @@ Entidad jurídica (DEC-064): `supplyRequests`, `quoteRequests`, `purchaseOrders`
 
 | Campo | Tipo | Oblig. | Descripción / origen |
 |---|---|---|---|
+| `orderKind` | Enum | Sí | `supplier` (default): OP contra facturas de proveedor; `taxObligation` (DEC-154): pago de impuesto, tasa o cargo social sin comprobante en IVA compras |
 | `number` | String | Sí | Por tipo y punto (sin renumerar al chocar) |
-| `supplierId`, `beneficiaryName` | uniqueidentifier, String | Sí/No | `COD_PROV`; P1029 |
+| `supplierId`, `beneficiaryName` | uniqueidentifier, String | Cond. | Obligatorio si `orderKind = supplier`; opcional si `taxObligation` (`COD_PROV`; P1029) |
+| `taxObligationLines[]` | Array | Cond. | Obligatorio si `orderKind = taxObligation`: `{ taxObligationTypeId, period, amount, note }` (DEC-154) |
 | `legalEntityId` | uniqueidentifier | Sí | Entidad jurídica pagadora, la de las facturas aplicadas (DEC-064; clave de T05; PA-CMP-16) |
 | `paymentDate`, `expectedExecutionDate` | Date | Sí | `FEC_PAG` |
 | `applications[]` | Array | Sí | `{ invoiceId, supplierId, amountApplied, fullPayment }` (`PPITEMS`: `ID_IVACOM`, `COD_C`, `SUC_C`, `NUM_C`, `FAC_PAGA`, `TOTAL_C`) |
@@ -534,6 +540,8 @@ Entidad jurídica (DEC-064): `supplyRequests`, `quoteRequests`, `purchaseOrders`
 - `supplyBalances` (HUE-ELE-01, HUE-GAS-04): `{ kind: energy|gas, serviceId, zoneId?, period, purchasedQty, boundaryMeasuredQty, billedToUsersQty, lossQty, lossPct, invoiceIds[], status: draft|approved, approvedBy, approvedAt }`. Índice único `{tenantId, kind, serviceId, zoneId, period}`. Sin origen ProCoop directo (el informe de pérdidas de M03 cubre la parte de medición).
 - `signalRightsContracts` (HUE-TV-01): `{ supplierId (programadora), signals[], packageIds[] (M02), pricePerSubscriber, currency, minimumGuaranteed, countBasis: cutoffDate|monthlyAverage, validFrom, validTo, status }`.
 - `signalRightsSettlements` (HUE-TV-01): `{ contractId, supplierId, period, cutoffDate, lines[{ packageId, activeSubscribers, price, amount }], minimumApplied, total, adjustsSettlementId?, reportRef (informe de M02), declarationStoredFileId, invoiceId?, status: draft|approved|invoiced|voided, approvedBy, approvedAt }`. Índice único `{tenantId, contractId, period, adjustsSettlementId}`.
+- `taxObligationTypes` (DEC-154): `{ code, name, defaultAccountId (M15), taxAgencyPersonId?, includeInVatPurchaseLedger: false, status }`. Sin equivalente ProCoop directo (reemplaza proveedores ficticios por impuesto).
+- `purchaseAllocationTemplates` (DEC-155): `{ code, name, purchaseCategoryId?, supplierCategoryId?, purchaseConceptId?, lines[{ serviceId, pct }], status }`; índice único `{tenantId, code}`; validación: suma de `pct` = 100.
 
 ### 7.12 Relaciones
 
@@ -1439,8 +1447,10 @@ Outbox en la misma transacción; consumidores idempotentes por `eventId`. Jobs: 
 | PRM-CMP-082 | `cmp.match.qtyTolerancePct` | Decimal | tenant | 0 | Tolerancia de cantidad | AGR-027 (PA-CMP-04) |
 | PRM-CMP-083 | `cmp.match.priceTolerancePct` / `cmp.match.priceToleranceAmount` | Decimal | tenant | 2 % / ARS 1.000 | Tolerancia de precio | AGR-027 (PA-CMP-04) |
 | PRM-CMP-084 | `cmp.match.partialRelease` | Boolean | tenant | `true` | Habilitar solo lo conciliado | RN-CMP-045 |
-| PRM-CMP-085 | `cmp.noPoCategories` | Set de categorías | tenant | servicios públicos, impuestos y tasas, caja chica | Compras permitidas sin OC | PA-CMP-07 |
+| PRM-CMP-085 | `cmp.noPoCategories` | Set de categorías | tenant | servicios públicos, impuestos y tasas, caja chica | Compras permitidas sin OC | PA-CMP-07, DEC-154 |
 | PRM-CMP-086 | `cmp.segregation.enforce` | Boolean | tenant | `true` | Segregación de funciones | BASE §19 |
+| PRM-CMP-117 | `cmp.noPo.approvalThresholdAmount` | Decimal | tenant | 0 (solo aprobación posterior) | Importe desde el cual una compra sin OC requiere **aprobación previa**; por debajo, aprobación posterior (DEC-154) | PA-CMP-07 |
+| PRM-CMP-118 | `cmp.allocation.templatesEnabled` | Boolean | tenant | `true` | Habilitar modelos de imputación multi-servicio al cargar OC/comprobante (DEC-155) | PA-CMP-14 |
 
 ### 14.7 Órdenes de pago y retenciones
 
@@ -1759,6 +1769,7 @@ Todos los datos son ficticios; los CUIT usan el formato válido con prefijo de p
 - **Opciones:** A) (Recomendada) Solo categorías definidas (servicios públicos, impuestos y tasas, caja chica, montos menores a umbral), con aprobación posterior. B) Ninguna. C) Todas con advertencia.
 - **Impacto si no se responde:** el control de 3 vías no se aplica o bloquea gastos recurrentes.
 - **Bloquea:** RF-CMP-093, PRM-CMP-085.
+- **Estado:** Respondida (30-11-2026, DEC-154, consolidado doble stakeholder 2026-11): opción **A** — categorías en `PRM-CMP-085`; **obligaciones impositivas** (IVA, SICORE, F.931, etc.) mediante **OP tipo impuesto** (`taxObligationTypes`, RF-CMP-156) **sin** comprobante en IVA compras; aprobación posterior y aprobación **previa** si importe ≥ `PRM-CMP-117`.
 
 ### PA-CMP-08 — Habilitación parcial de lo conciliado
 - **Pregunta:** Con excepción abierta en parte de la factura, ¿se habilita para pago lo conciliado o se bloquea todo?
@@ -1808,6 +1819,7 @@ Todos los datos son ficticios; los CUIT usan el formato válido con prefijo de p
 - **Contexto:** BASE §78 OPE-001 y §80.
 - **Impacto si no se responde:** costos por servicio duplicados o sin asignar.
 - **Bloquea:** RF-CMP-051, PRM-CMP-031, ESC-CMP-15.
+- **Estado:** Respondida (30-11-2026, DEC-155, consolidado doble stakeholder 2026-11): opción **A** — **modelos de imputación** configurables por tipo de compra (`purchaseAllocationTemplates`, RF-CMP-157) con % por servicio que suman 100 %, aplicables al cargar OC o comprobante.
 
 ### PA-CMP-15 — Habilitación de pago (P2201/P2457)
 - **Pregunta:** ¿Cómo se habilita una factura para pago?
@@ -1860,6 +1872,8 @@ Todos los datos son ficticios; los CUIT usan el formato válido con prefijo de p
 | DEC-064 | Entidad jurídica en documentos de compra | §7 (nota de campos comunes) |
 | DEC-085 | Corrección de volumen de gas en M04 | RF-CMP-152 |
 | DEC-097 (contraste NucleoTransversal, aporte A5) | Persona única: `personId` obligatorio en proveedores, alta asistida de M01, identidad leída de M01 | RF-CMP-001, RF-CMP-002, RF-CMP-010, RF-CMP-018, RN-CMP-001, §7.1 (`personId`, `identitySnapshot`), §7.13.1, §9 (Mis Comprobantes), §12 (eventos consumidos de M01), PAN-CMP-01, PAN-CMP-02, §19.2, CTR-CMP-22 |
+| DEC-154 (compras sin OC; OP impuesto/tasa; aprobación por umbral; PA-CMP-07) | RF-CMP-093, RF-CMP-156; RN-CMP-047, RN-CMP-076; `paymentOrders.orderKind`, `taxObligationTypes`; PRM-CMP-117 | Adoptado |
+| DEC-155 (modelos de imputación multi-servicio; PA-CMP-14) | RF-CMP-051, RF-CMP-157; RN-CMP-077; `purchaseAllocationTemplates`; PRM-CMP-118 | Adoptado |
 | T05 §20 (CTR-DAT-04, 30, 54) | Nombres canónicos y dueños de catálogos | §7, RF-CMP-022, 023, 131, §19, CTR-CMP-21 |
 
 ### 22.2 Tablas CAT §14 (34 de 34) y relacionadas

@@ -252,7 +252,7 @@ Proveer a CoopApps un **motor de configuración único, tipado, versionado y aud
 | RF-CFG-066 | Códigos postales: CP numérico de 4 dígitos por localidad y CPA (alfanumérico de 8) cuando la fuente lo provea, con relación muchos-a-muchos localidad ↔ CP. | DFA M2 ("códigos postales"); CAT `LOCALIDA.COD_POS` | Estándar | O1 | Adoptado | Buscar por CP 5000 devuelve las localidades asociadas. |
 | RF-CFG-067 | **GEO-001** Catálogo nacional de calles: calles de Argentina por localidad/departamento con nombre, tipo, alturas inicio/fin por lado cuando existan, identificador y fuente; búsqueda por nombre y contexto territorial; homónimos distinguidos por localidad/departamento. | BASE §77 GEO-001; §79 GEO-F2; DEC-046 | Núcleo | O1 | Adoptado (DEC-046) | Buscar "San Martín" en Córdoba devuelve candidatos por localidad, nunca uno solo sin contexto. |
 | RF-CFG-068 | El catálogo nacional se ingesta en plataforma desde la fuente oficial elegida con frecuencia configurable, conservando identificador de fuente, fecha de ingesta, atribución y licencia. | BASE §77, §79 GEO-F1, GEO-F5; DEC-046 | Núcleo | O1 | Adoptado (DEC-046) | Cada calle muestra fuente y fecha de actualización. |
-| RF-CFG-069 | Calles locales del tenant: si la calle no aparece (loteo nuevo, rural), el operador la carga localmente con estado `pendingValidation`; puede proponerse a plataforma (`streetProposals`). | BASE §77 ("calles nuevas", "dirección no encontrada no es prueba de domicilio inexistente") | Núcleo | O1 | A validar (PA-CFG-13) | La calle local solo la ve su tenant hasta aprobarse. |
+| RF-CFG-069 | Calles locales del tenant: si la calle no aparece (loteo nuevo, rural, pasaje sin catálogo nacional), el operador la carga localmente con estado `pendingValidation` y `catalogScope = notInNationalCatalog` cuando corresponda (DEC-135); puede proponerse a plataforma (`streetProposals`). | BASE §77 ("calles nuevas", "dirección no encontrada no es prueba de domicilio inexistente") | Núcleo | O1 | Adoptado (DEC-135; PA-CFG-13) | La calle local solo la ve su tenant; se muestra leyenda "no registrado en catálogo nacional" en domicilios. |
 | RF-CFG-070 | Alias de calles por tenant (nombre histórico/popular → calle del catálogo) para búsqueda y migración. | CAT `CALLES` (nombres locales); BASE §77 | Estándar | O1 | Adoptado | Buscar el nombre viejo devuelve la calle actual. |
 | RF-CFG-071 | Barrios por localidad (tenant, con posibilidad de plataforma si la fuente los publica), zonas del tenant (organización territorial para lectura y operación, con polígono opcional), distritos y secciones catastrales del tenant. | DFA M2; CAT `BARRIOS`, `ZONAS`, `DISTRITO_SECCION` | Núcleo | O1 | Adoptado | Un barrio pertenece a una localidad; una zona puede abarcar varias localidades. |
 | RF-CFG-072 | Esquema compartido `geoReference` (embebido en direcciones de M01 y en otras entidades): texto original, dirección normalizada, componentes (provincia, departamento, localidad, calle, altura, piso, unidad, entrecalles, barrio, referencias, datos rurales), punto (`GeoJSON Point`), fuente, precisión, estado (`pending`, `candidate`, `confirmed`, `approximate`, `inReview`, `failed`, `manualPoint`), momento, actor y motivo. | BASE §77 alcance | Núcleo | O1 | Adoptado | No existe un punto sin fuente ni estado. |
@@ -886,6 +886,7 @@ Tabla agregada en el cierre de residuales (05-11-2026) para las colecciones de e
 | `sourceUpdatedAt` | Date | No | — | Según la definición en texto del §7 |
 | `isTenantOwned` | bool | No | — | Según la definición en texto del §7 |
 | `status` | enum | Sí | — | `active`, `pendingValidation`, `merged`, `inactive` |
+| `catalogScope` | enum | Sí | — | `inNationalCatalog`, `notInNationalCatalog` (DEC-135; pasajes rurales) |
 | `mergedInto` | string | No | — | Según la definición en texto del §7 |
 | `geometryRef` | string | No | — | Según la definición en texto del §7 |
 | `localityId` | uniqueidentifier | Sí | `localities` (T04) | destino → `localities` |
@@ -2303,8 +2304,9 @@ Reporte por tenant: conteos origen/destino por tabla, registros no migrados con 
   - A) Locales del tenant en estado "pendiente de validación", utilizables de inmediato, con propuesta opcional a plataforma **(Recomendada)**.
   - B) Requieren aprobación de plataforma antes de usarse — catálogo limpio; bloquea altas.
   - C) Locales sin validación — rápido; duplicados.
-- **Impacto si no se responde:** se asume A.
+- **Impacto:** opción A; pasajes rurales con marca **no registrado en catálogo nacional** (**DEC-135**).
 - **Bloquea:** RF-CFG-069, PAN-CFG-12, O1.
+- **Estado:** Respondida (DEC-135).
 
 ### PA-CFG-14 — Cambio de CUIT o de entidad emisora con documentos emitidos
 - **Pregunta:** ¿Qué pasa cuando una entidad jurídica cambia de CUIT o un servicio pasa a ser emitido por otra entidad del tenant?

@@ -109,7 +109,7 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-TES-09 | M14 | Cotizaciones de moneda | ARCA diaria + carga manual aprobada como respaldo | Asumida (DEC-072) |
 | PA-TES-10 | M14 | Moneda extranjera | Se admite; diferencia de cambio informada a M15 | Asumida (DEC-072) |
 | PA-TES-11 | M14 | Presentación automática de retenciones | Configurable, desactivada por defecto | Asumida (DEC-072) |
-| PA-TES-12 | M14 | Pagos en efectivo desde la caja de cobranza | No por defecto; habilitable con tope | Asumida (DEC-072) |
+| PA-TES-12 | M14 | Pagos en efectivo desde la caja de cobranza | No por defecto; habilitable con tope por caja; compensación socio-proveedor si aplica | Respondida (DEC-162) |
 | PA-TES-13 | M14 | Cupón de tarjeta rechazado | Nota de débito formal al socio (M07/M05) | Asumida (DEC-072) |
 | PA-TES-14 | M14 | Proyección de cobros | Curva de cobrabilidad configurable | Asumida (DEC-072) |
 | PA-TES-15 | M14 | Cheque de socio rechazado | Nota de débito automática con gastos configurables y revisión previa | Asumida (DEC-072) |
@@ -143,7 +143,7 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-PER-07 | M01 | Transferencia de contrato | Clonar siempre; el origen queda "no vigente" | Asumida (DEC-072) |
 | PA-PER-08 | M01 | Fallecimiento del titular | Registrar, baja de adhesiones, revocar relaciones y crear tareas, sin cortar servicios | Asumida (DEC-072) |
 | PA-PER-09 | M01 | Cuenta principal | Exactamente una; titular sin cuentas solo como "solicitante" | Asumida (DEC-072) |
-| PA-PER-10 | M01 | Fusión de personas duplicadas | Doble control y reversión durante 30 días | Asumida (DEC-072) |
+| PA-PER-10 | M01 | Fusión de personas duplicadas | Doble control y reversión durante 30 días | Respondida (DEC-163; ratificación Juan pendiente) |
 | PA-PER-11 | M01 | Datos mínimos de registro | Nombre, una identificación y un contacto | Asumida (DEC-072) |
 | PA-PER-12 | M01 | Autorizaciones desde el portal | Consultar y pagar, solo a mayores de 18 | Asumida (DEC-072) |
 | PA-PER-13 | M01 | Proveedor geográfico | Georef para normalizar/geocodificar; Google Maps para mapa y autocompletado | Respondida (DEC-046) |
@@ -182,7 +182,7 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-CRM-12 | M09 | Horas y proyectos | Registro de horas genérico y bolsa TIC como Extensión en O10 | Asumida (DEC-072) |
 | PA-CRM-13 | M09 | Turno online | Fila virtual y reserva horaria configurables por área | Asumida (DEC-072) |
 | PA-CRM-14 | M09 | Hardware del turnero | Pantallas y tótem web sin agente; agente local solo impresora térmica y serie | Asumida (DEC-072) |
-| PA-CRM-15 | M09 | Baja pública (botón de baja) | Habilitada en Internet, TV y telefonía; configurable para otros; código en 24 h | Respondida (DEC-057) |
+| PA-CRM-15 | M09 | Baja pública (botón de baja) | Habilitada en Internet, TV y telefonía; configurable para otros; código en 24 h; consulta de deuda antes de ejecutar (DEC-161) | Respondida (DEC-057, DEC-161) |
 | PA-CRM-16 | M09 | Oportunidades y campañas comerciales | Fuera del alcance inicial; campañas en T09 | Asumida (DEC-072) |
 | PA-CRM-17 | M09 | Numeración de mesa de entradas | Anual ME-AAAA-NNNNN con entradas, salidas y pases con acuse | Asumida (DEC-072) |
 | PA-CRM-18 | M09 | Cobro de visita improcedente (ver PA-TEC-06) | Solo con regla aprobada y aviso previo | Asumida (DEC-072) |
@@ -282,8 +282,8 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-TAR-10 | M04 | Subsidios y tarifa social | Régimen, inscripción y regla por componente con origen del beneficio | Asumida (DEC-072) |
 | PA-TAR-11 | M04 | Reemplazo de `FORMULA_CARGO_*` | Funciones declarativas por tenant + funciones nativas | Asumida (DEC-072) |
 | PA-TAR-12 | M04 | Cambio retroactivo sobre emitidos | Simular y emitir NC/ND solo con doble firma | Asumida (DEC-072) |
-| PA-TAR-13 | M04 | Demanda contratada | Actualización automática registrada, configurable a aprobación | Asumida (DEC-072) |
-| PA-TAR-14 | M04 | Energía inyectada (ver PA-MED-08) | Balance neto MER-001 + modo de compatibilidad | Asumida (DEC-072) |
+| PA-TAR-13 | M04 | Demanda contratada | Actualización automática (`PRM-TAR-094`) solo contratos por demanda | Respondida (DEC-158) |
+| PA-TAR-14 | M04 | Energía inyectada (ver PA-MED-08) | Misma factura de consumo con tarifas homologadas (DEC-159; DEC-060, DEC-133) | Respondida (DEC-159) |
 | PA-TAR-15 | M04 | Precisión de cálculo | Precio 6 decimales, cantidad 4, importe 2, IVA por alícuota | Asumida (DEC-072) |
 | PA-TAR-16 | M04 | Cotización de moneda (ver PA-TES-09) | Vendedora del día hábil anterior a la emisión | Asumida (DEC-072) |
 | PA-TAR-17 | M04 | Factura mínima | Componente estándar opcional por categoría | Asumida (DEC-072) |
@@ -345,8 +345,8 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-SOC-11 | M18 | Carencias de sepelio | Carencia configurable por plan, contada desde el alta de cada adherente, con excepción autorizada | Asumida (DEC-072) |
 | PA-SOC-12 | M18 | Rendiciones de viaje | Rendición genérica de M18 vinculable a venta, viaje u OT | Asumida (DEC-072) |
 | PA-SOC-13 | M18 | Comprobante exclusivo de vivienda | Replicar comprobante exclusivo configurable | Asumida (DEC-072) |
-| PA-SOC-14 | M18 | Ola de adherentes | Registro de adherentes y `billing-inputs` en O4; el resto de M18 en O10 | Respondida (DEC-071) |
-| PA-SOC-15 | M18 | Uso real de planes de vivienda y ambulancias | Especificar completo y habilitar por tenant; priorizar dentro de O10 según uso real | Asumida (DEC-072) |
+| PA-SOC-14 | M18 | Ola de adherentes | Registro de adherentes y `billing-inputs` en O4; precio fijo por grupo familiar (DEC-156) | Respondida (DEC-071, DEC-156) |
+| PA-SOC-15 | M18 | Uso real de planes de vivienda y ambulancias | Especificar completo y habilitar por tenant: ambulancias en piloto; vivienda con go-live ~2027 | Respondida (DEC-007, DEC-157) |
 | PA-PLA-01 | T01 | Región de alojamiento de datos | AWS sa-east-1 (San Pablo) con cláusulas contractuales de transferencia según AAIP  — menor latencia regional, cumplimiento contractual | Respondida (DEC-062) |
 | PA-PLA-02 | T01 | Objetivos de RPO y RTO | RPO ≤ 15 min; RTO por tenant ≤ 4 h; plataforma completa ≤ 8 h  — alcanzable con PITR y backups lógicos por tenant | Respondida (DEC-063) |
 | PA-PLA-03 | T01 | SLO de disponibilidad, latencia y SLA de soporte | 99,5 % mensual; p95 interactivo ≤ 800 ms; soporte lun–vie 8–18 con P1 24×7 y plazos de `PRM-PLA-035`  — valores iniciales razonables para un equipo chico | Respondida (DEC-063) |
@@ -386,7 +386,7 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-MIG-06 | T07 | Intereses devengados al corte | Recalcular con las tablas de tasas migradas y conciliar contra ProCoop; diferencias explicadas  — un único motor de intereses | Asumida (DEC-072) |
 | PA-MIG-07 | T07 | Contraseñas y activación de usuarios | No migrar contraseñas; enviar invitación de activación por mail/SMS  — seguro | Asumida (DEC-072) |
 | PA-MIG-08 | T07 | Numeración de comprobantes después del corte | Mismos puntos de venta; continuar con el último número consultado a ARCA al corte  — sin trámites, continuidad | Asumida (DEC-072) |
-| PA-MIG-09 | T07 | Profundidad contable | Saldos de apertura + asientos del ejercicio en curso  — continuidad del ejercicio | Asumida (DEC-072) |
+| PA-MIG-09 | T07 | Profundidad contable | Saldos de apertura + asientos del ejercicio en curso; fallback solo saldos a fecha de migración si volumen alto | Respondida (DEC-160) |
 | PA-MIG-10 | T07 | Deduplicación de personas | Asistida: el sistema propone candidatos y una persona aprueba  — calidad con control | Asumida (DEC-072) |
 | PA-MIG-11 | T07 | CUIT/DNI inválidos | Cargar marcadas como "documento a revisar" y bloquear factura A hasta corregir  — no frena la migración | Asumida (DEC-072) |
 | PA-MIG-12 | T07 | Normalización de domicilios y geocodificación | Normalizar contra el maestro de calles y sugerir geocodificación para aprobación  — mejora sin bloquear | Asumida (DEC-072) |

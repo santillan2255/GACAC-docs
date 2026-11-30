@@ -557,7 +557,7 @@ Para que M07, M08, M03 (y los anexos indicados) las incorporen como RN explícit
 - **#2826**: el interés entre vencimientos puede llevar IIBB discriminado (es base imponible) (M08/M06).
 - **#2300 / #3167**: la base del recargo por mora puede excluir impuestos por código o calcularse solo sobre conceptos marcados (`CONCEPTOS_INT`) (M08).
 - **#1011 / #2828**: los intereses pueden diferirse a una cuota futura (solo mora o todos), y esa cuota puede quedar atada al servicio de origen (afecta corte por servicio) (M08).
-- **#299 / #1002**: los jubilados pueden estar exentos de todo recargo o solo del recargo desde el VTO2 (M08/M01).
+- **#299 / #1002**: los jubilados pueden estar exentos de todo recargo o solo del recargo desde el VTO2; identificación por **número de beneficiario** y beneficio vigente; exención solo en la **cuenta residencial** del servicio y **una cuenta** por persona (**DEC-137**; M01/M08/M02).
 - **#2487**: existe una fecha fija de cálculo de intereses para toda la cobranza local (contingencia, ej. feriado bancario o caída de sistemas) (M08).
 - **#908**: pasado el último vencimiento, Pagos360 puede informar el primer importe (sin recargo) en lugar del importe con recargo (M07).
 - **#2779**: en débito automático Pagos360, si el vencimiento es posterior al día 19 el débito pasa al mes siguiente (M07).
@@ -643,8 +643,9 @@ Para que M07, M08, M03 (y los anexos indicados) las incorporen como RN explícit
   - A) Mantenerlo como beneficio de segmento ("jubilado/pensionado") con vigencia y comprobante, y regla de recargo por segmento **(Recomendada)** — reutilizable para otros segmentos (tarifa social, electrodependientes).
   - B) Mantener las dos banderas globales de ProCoop — réplica exacta; no escala a otros segmentos.
   - C) No replicarlo — simplifica; puede contradecir políticas sociales vigentes de las cooperativas.
-- **Impacto si no se responde:** se asume A.
+- **Impacto:** A con **número de beneficiario**, solo **cuenta residencial** y **una cuenta** (**DEC-137**).
 - **Bloquea:** PRM-MOR-P3-001, PRM-MOR-P3-009; segmentos de M01 (O2) y motor de intereses de M08 (O6).
+- **Estado:** Respondida (DEC-137).
 
 ## 12. Contraposiciones resueltas
 
