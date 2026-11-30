@@ -2585,6 +2585,7 @@ Corte: se migra el plan, la configuración y **todos los ejercicios históricos*
 
 - **Opciones**: A) **(Recomendada)** Al confirmar el pago; el cierre de período exige cajas cerradas. B) Al cerrar la caja (como ProCoop con P3100). C) Al rendir a tesorería.
 - **Impacto si no se responde**: A (PRM-CON-025, PRM-CON-024). **Bloquea**: RF-CON-064.
+- **Estado:** **Pendiente mesa** (contrapuesto Juan B vs Agustín A; ver `04-informe-contrapuestos-narrativo.md`). Hasta nueva DEC, el diseño operativo usa **default A** (`PRM-CON-025 = onPaymentConfirmed`) y es coherente con **DEC-144** (resumen diario en cobranza masiva no implica diferir el trigger del cobro en caja individual).
 
 ### PA-CON-11 — Provisiones automáticas
 

@@ -1,6 +1,8 @@
 # Informe de mesa — once decisiones contrapuestas (Juan y Agustín)
 
-Documento para discusión entre stakeholders de GoodApps. Resume **tema**, **contexto**, **respuesta de cada uno** y **seguimiento sugerido**. No modifica la especificación oficial hasta que la mesa registre la decisión (DEC o actualización de `02`).
+Documento para discusión entre stakeholders de GoodApps. Resume **tema**, **contexto**, **respuesta de cada uno** y **seguimiento sugerido**.
+
+Las **43 definiciones con impacto en diseño** ya se volcaron a la especificación (**DEC-121…DEC-163**, 30-11-2026); ver `08-informe-aplicacion-43-definiciones.md`. **Este informe** cubre solo los **11 contrapuestos** aún sin DEC; cada cierre requiere nueva DEC o actualización de `02`.
 
 **Origen:** exportes del cuestionario del 27–28 de noviembre de 2026.
 

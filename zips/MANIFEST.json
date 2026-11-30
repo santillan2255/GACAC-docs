@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-30T20:49:09.979Z",
+  "generatedAt": "2026-11-30T20:58:18.611Z",
   "zips": [
     {
       "name": "01-especificacion.zip",
-      "bytes": 4857401,
+      "bytes": 4858496,
       "package": "especificacion"
     },
     {
@@ -18,7 +18,7 @@
     },
     {
       "name": "04-presentacion-stakeholders.zip",
-      "bytes": 1213779,
+      "bytes": 1213885,
       "package": "stakeholders"
     },
     {

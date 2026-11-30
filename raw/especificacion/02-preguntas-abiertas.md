@@ -4,6 +4,8 @@
 
 Registro único de las preguntas de decisión del solicitante surgidas en los anexos. Mientras no se responden, rige la opción **Recomendada** y los requisitos afectados quedan `A validar`. Al responderse, se registra la DEC correspondiente en `01-registro-decisiones.md` y la pregunta pasa a `Respondida (DEC-xxx)`.
 
+**Actualización consolidado doble stakeholder (30-11-2026):** las 43 definiciones con impacto en diseño quedaron en **DEC-121…DEC-163** (`01-registro-decisiones.md`, anexos §21). Las filas de esta tabla para esos PA se sincronizan en la misma fecha.
+
 | PA | Anexo | Título | Recomendada | Estado |
 |---|---|---|---|---|
 | PA-CFG-P2-01 | T04b parte 2 | Alcance de los 114 parámetros de facturación que ProCoop no lee en su código | Catalogarlos e implementar el comportamiento solo si la migración muestra valores distintos del default | Asumida (DEC-072) |
@@ -17,19 +19,19 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-CFG-P3-03 | T04b parte 3 | Pago online después del vencimiento | Política única del tenant con excepción opcional por ente | Asumida (DEC-072) |
 | PA-CFG-P3-04 | T04b parte 3 | Reconexión automática al cobrar | Generar la orden de trabajo cuando no quede deuda vencida al último vencimiento; reconexión directa en servicios que no necesitan técnico | Respondida (DEC-014) |
 | PA-CFG-P3-05 | T04b parte 3 | Prioridad de las pasarelas secundarias | Pagos360, Mercado Pago, SIRO y Red Link en O5; el resto Extensión en O11 | Respondida (DEC-015) |
-| PA-CFG-P3-06 | T04b parte 3 | Beneficio de recargo para jubilados | Beneficio de un segmento de personas con su propia regla de recargo | Asumida (DEC-072) |
+| PA-CFG-P3-06 | T04b parte 3 | Beneficio de recargo para jubilados | Segmento jubilado/pensionado con beneficiario, comprobante y vigencia; beneficio en una cuenta residencial | Respondida (DEC-137) |
 | PA-CFG-P1-01 | T04b parte 1 | Numeración de titulares (asociados/clientes) | Secuencia única por tenant con atributo de tipo; número manual solo en migración | Respondida (DEC-017) |
 | PA-CFG-P1-02 | T04b parte 1 | Quién edita los datos legales del tenant | El tenant edita razón social y domicilio con auditoría; el CUIT solo la plataforma | Asumida (DEC-072); respondida en parte por DEC-064 (datos legales en `legalEntities` de T04; CUIT no editable, PA-CFG-14) |
 | PA-CFG-P1-03 | T04b parte 1 | Claves de mapas e IA | Provistas por la plataforma, con opción de clave propia del tenant | Respondida (DEC-020) |
-| PA-CFG-P1-04 | T04b parte 1 | Intereses por mora en pagos online | Diferir el interés a la próxima factura, configurable por canal | Respondida (DEC-051) |
+| PA-CFG-P1-04 | T04b parte 1 | Intereses por mora en pagos online | Diferir a la próxima factura por defecto; si el canal cobra en el acto, ND de recargos + IVA al confirmar pago | Respondida (DEC-051, DEC-136) |
 | PA-CFG-P1-05 | T04b parte 1 | Reconexión automática al pagar (ver también PA-CFG-P3-04) | Automática solo en servicios remotos o sin técnica, al confirmarse el pago, por deuda del servicio | Respondida (DEC-014) |
 | PA-CFG-P1-06 | T04b parte 1 | Meses de comprobantes visibles en el portal | 24 meses; los anteriores a pedido | Asumida (DEC-072) |
 | PA-CFG-P1-07 | T04b parte 1 | Reguladores de otras provincias (OCEBA, RASE, EPRE, ATER) | O7 como mapeo regulatorio genérico | Asumida (DEC-072) |
 | PA-CFG-P1-08 | T04b parte 1 | Exención de recargo por cuenta | Permitida con motivo, vigencia y autorización | Asumida (DEC-072) |
 | PA-CFG-P4-01 | T04b parte 4 | Módem GSM local para SMS | Solo proveedores por API | Asumida (DEC-072) |
 | PA-CFG-P4-02 | T04b parte 4 | Nombre del socio en la pantalla del turnero | Número o código por defecto; nombre como opción del tenant | Asumida (DEC-072) |
-| PA-CFG-P4-03 | T04b parte 4 | Fechas de cierre por módulo | Bloqueo de período por módulo + bloqueo contable general que prevalece | Asumida (DEC-072) |
-| PA-CFG-P4-04 | T04b parte 4 | Métodos de valorización de stock | FIFO o PPP para la valuación contable; los cinco métodos solo en informes | Asumida (DEC-072) |
+| PA-CFG-P4-03 | T04b parte 4 | Fechas de cierre por módulo | Bloqueo por módulo + validación de fecha contable en período habilitado del ejercicio | Respondida (DEC-138) |
+| PA-CFG-P4-04 | T04b parte 4 | Métodos de valorización de stock | FIFO o PPP contable; cinco métodos en informes; contabilización automática de costos opcional | Respondida (DEC-139) |
 | PA-CFG-P4-05 | T04b parte 4 | Topes previsionales de sueldos | Tabla legal de plataforma con vigencia + override auditado del tenant | Asumida (DEC-072) |
 | PA-CFG-P4-06 | T04b parte 4 | Parches operativos de ProCoop (SIRADIG, corrección de txt) | Migrar como opciones desactivadas por defecto | Asumida (DEC-072) |
 | PA-CAT-01 | M02 | Momento de creación del contrato de servicio | Al admitir la solicitud en CRM, en estado Solicitado | Respondida (DEC-011) |
@@ -43,9 +45,9 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-CAT-09 | M02 | Significado de "Provisorio" / "Cobrar provisorio" | Suministro transitorio con vencimiento obligatorio, facturable en esa condición | Respondida (DEC-027) |
 | PA-CAT-10 | M02 | Modalidad de equipos | Configurable por plan; comodato por defecto en Internet y TV | Respondida (DEC-013) |
 | PA-CAT-11 | M02 | Dos contratos iguales en la misma cuenta | Permitido en no medidos; en medidos uno por punto de suministro | Respondida (DEC-028) |
-| PA-CAT-12 | M02 | Deuda existente en el domicilio del servicio | Advertencia con autorización opcional; nunca bloqueo ni traslado de deuda | Respondida (DEC-029) |
-| PA-CAT-13 | M02 | Modalidades de gas | Red natural, propano por red y envasado como variantes habilitables | Respondida (DEC-030) |
-| PA-CAT-14 | M02 | Suspensión voluntaria del servicio | Configurable, deshabilitada por defecto | Respondida (DEC-031) |
+| PA-CAT-12 | M02 | Deuda existente en el domicilio del servicio | Advertencia/autorización; EE y gas por red sin bloqueo por deuda ajena (ERSeP/ENRE) | Respondida (DEC-029, DEC-140) |
+| PA-CAT-13 | M02 | Modalidades de gas | Red natural, propano por red; envasado como venta de producto (M13), opcional en cuenta por remito | Respondida (DEC-030, DEC-141) |
+| PA-CAT-14 | M02 | Suspensión voluntaria del servicio | EE/gas por red/agua: cargo fijo si permanece conexión; baja total exige requisitos de alta al reconectar | Respondida (DEC-031, DEC-142) |
 | PA-CAT-15 | M02 | Cuándo rige un cambio de plan | Próximo período; inmediato con prorrateo si el tenant lo habilita | Respondida (DEC-032) |
 | PA-CAT-16 | M02 | Qué confirma la activación del servicio | Confirmación técnica de instalación y provisión; la revisión del supervisor es posterior | Respondida (DEC-033) |
 | PA-VEN-01 | M11 | Cuotas no vinculadas en la factura del servicio | No: solo conceptos vinculados y validados; el resto en documento propio presentado junto | Asumida (DEC-072) |
@@ -59,29 +61,29 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-VEN-09 | M11 | Presupuesto obligatorio para conexiones del piloto | No; solo para obras/instalaciones especiales | Asumida (DEC-072) |
 | PA-VEN-10 | M11 | Vendedor obligatorio | Opcional con default por terminal/canal; obligatorio si el tenant lo activa | Asumida (DEC-072) |
 | PA-VEN-11 | M11 | Validación de deuda y riesgo en ventas | Advertencia con override auditado; bloqueo configurable | Asumida (DEC-072) |
-| PA-INS-01 | M17 | Momento de la suscripción de capital | En la aprobación del ingreso, con plan de integración en cuotas | Asumida (DEC-072) |
-| PA-INS-02 | M17 | Cuotas sociales en la factura del servicio | Renglón identificado en la factura, con auxiliar separado y leyenda | Respondida (DEC-061) |
+| PA-INS-01 | M17 | Momento de la suscripción de capital | En afiliación; monto por conexión o único inicial por cuenta, según estatuto | Respondida (DEC-148) |
+| PA-INS-02 | M17 | Cuotas sociales en la factura del servicio | Documento propio de capital; agrupación opcional de cargos no regulados; no en LQSP de SP | Respondida (DEC-061, DEC-149) |
 | PA-INS-03 | M17 | Ola del capital social | O5 mínimo (rubros, regla, facturado/pagado, estado de cuenta); resto O10 | Respondida (DEC-019) |
 | PA-INS-04 | M17 | Política de reembolso de capital | Límite 5 % del capital integrado del último balance, orden por solicitud, compensación de deuda, sin interés | Asumida (DEC-072) |
 | PA-INS-05 | M17 | Votación electrónica y asamblea a distancia | Registro presencial/híbrido; votación electrónica como extensión si el estatuto la admite | Asumida (DEC-072) |
-| PA-INS-06 | M17 | Asambleas de distrito y delegados | Modelo disponible y desactivado por defecto, con alerta por umbral | Asumida (DEC-072) |
+| PA-INS-06 | M17 | Asambleas de distrito y delegados | Deshabilitado por defecto; recomendado con más de 5000 socios (umbral configurable) | Respondida (DEC-150) |
 | PA-INS-07 | M17 | Elegibilidad del padrón | Solo deuda de capital vencida sobre umbral + fecha límite de alta; deuda de servicios solo si el estatuto lo prevé | Asumida (DEC-072) |
 | PA-INS-08 | M17 | Firma de actas y libros | Firma ológrafa escaneada con hash; adaptador de firma digital cuando se admita | Asumida (DEC-072) |
 | PA-INS-09 | M17 | Formato del libro digital e informes INAES | Adaptador de exportación versionado; CSV/XLSX según plantilla de la cooperativa | Asumida (DEC-072) |
 | PA-INS-10 | M17 | Canal de pago de honorarios | Orden de pago en M14 con retención de M06 | Asumida (DEC-072) |
-| PA-INS-11 | M17 | Forma del retorno de excedentes | Capitalización por defecto, con opción de crédito en cuenta por distribución | Asumida (DEC-072) |
-| PA-MED-01 | M03 | Regularización de consumos estimados | Configurable por servicio; por defecto compensación en unidades | Asumida (DEC-072) |
-| PA-MED-02 | M03 | Método de estimación | Promedio de 6 períodos → mismo mes año anterior → promedio de categoría → declarado/mínimo | Asumida (DEC-072) |
+| PA-INS-11 | M17 | Forma del retorno de excedentes | Lo define la asamblea: capitalización, crédito en cuenta, pago o combinación | Respondida (DEC-151) |
+| PA-MED-01 | M03 | Regularización de consumos estimados | Configurable; preferencia refacturación (`rebill`); default rebill en ELE/GAS/AG regulados | Respondida (DEC-128) |
+| PA-MED-02 | M03 | Método de estimación | Cadena general del anexo; gas natural según reglamento (2 años / 1 año / categoría) | Respondida (DEC-129) |
 | PA-MED-03 | M03 | Curvas de carga | Modelo preparado; importación como Extensión | Asumida (DEC-072) |
-| PA-MED-04 | M03 | Modalidad de prepago | Token y crédito en línea vía conector; primero el proveedor de la piloto | Asumida (DEC-072) |
+| PA-MED-04 | M03 | Modalidad de prepago | Token y crédito en línea; prioridad piloto CashPower (CTS/STS) y Discar | Respondida (DEC-130) |
 | PA-MED-05 | M03 | Facturación in situ | Extensión posterior a O7 | Asumida (DEC-072) |
-| PA-MED-06 | M03 | Autolectura del socio | Complementa la visita; lectura de campo cada N períodos | Asumida (DEC-072) |
-| PA-MED-07 | M03 | Tope de estimaciones consecutivas | 2, configurable | Asumida (DEC-072) |
-| PA-MED-08 | M03 | Compensación de generación distribuida | Configurable por régimen; por defecto monetaria (Ley 27.424) | Respondida (DEC-060) |
+| PA-MED-06 | M03 | Autolectura del socio | Complementa la visita; rutas rurales: autolectura periódica y lectura de campo semestral | Respondida (DEC-131) |
+| PA-MED-07 | M03 | Tope de estimaciones consecutivas | Default 2 configurable; gas natural máximo 3 consecutivas | Respondida (DEC-132) |
+| PA-MED-08 | M03 | Compensación de generación distribuida | Monetaria por tarifa homologada (solo componentes tarifarios); balance neto opcional | Respondida (DEC-060, DEC-133) |
 | PA-MED-09 | M03 | Conservación de fotos de lectura | 24 meses en línea, luego archivo frío sin borrar | Asumida (DEC-072) |
 | PA-MED-10 | M03 | Cambio de clase por consumo | Propuesta con aprobación | Asumida (DEC-072) |
 | PA-MED-11 | M03 | Colectoras USB | Sin USB directo; intercambio por archivo y agente local a pedido | Asumida (DEC-072) |
-| PA-MED-12 | M03 | Conectores de telemedición y formatos | Contrato genérico + importación por archivo + 1–2 conectores de la piloto | Asumida (DEC-072) |
+| PA-MED-12 | M03 | Conectores de telemedición y formatos | Contrato genérico + archivo; O7: CashPower y Discar prioritarios | Respondida (DEC-134) |
 | PA-MED-13 | M03 | Historia de medición a migrar | Lecturas y consumos completos; fotos de los últimos 24 meses | Asumida (DEC-072) |
 | PA-SUE-01 | M16 | Modo de entrega de sueldos | Importar de liquidador externo en O8; liquidación propia en O9 con 2 períodos en paralelo | Respondida (DEC-058) |
 | PA-SUE-02 | M16 | F.931 y SICOSS | Calcular aportes/contribuciones y generar LSD/SICOSS; la presentación la hace la cooperativa | Asumida (DEC-072) |
@@ -135,20 +137,20 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-FAC-19 | M05 | Contingencia ante caída de ARCA (ver PA-CFG-P2-06) | Emitir y encolar, pausar solo la autorización; CAEA si está habilitado | Respondida (DEC-038) |
 | PA-FAC-20 | M05 | Canal de entrega de clientes migrados | Conservar el de ProCoop; sin dato, papel | Asumida (DEC-072) |
 | PA-PER-01 | M01 | Verificación del vínculo usuario–persona | Código de factura + documento, código al contacto o validación presencial, con intentos limitados | Respondida (DEC-043) |
-| PA-PER-02 | M01 | Documento duplicado | Único, con excepción aprobada | Respondida (DEC-044) |
-| PA-PER-03 | M01 | Deuda en el domicilio/catastro (ver PA-CAT-12) | Advertir sin revelar detalle; bloqueo solo por política validada | Respondida (DEC-029) |
+| PA-PER-02 | M01 | Documento duplicado | Unicidad estricta tras corte PER; tolerancia en migración/saneamiento con fusión en T07 | Respondida (DEC-044, DEC-121) |
+| PA-PER-03 | M01 | Deuda en el domicilio/catastro (ver PA-CAT-12) | Advertir sin revelar terceros; si confirman continuar, procede con aviso; bloqueo solo si validado | Respondida (DEC-029, DEC-122) |
 | PA-PER-04 | M01 | CUIL calculado | Proponerlo como "no verificado" | Asumida (DEC-072) |
 | PA-PER-05 | M01 | Verificación en padrón ARCA | Al alta y al cambio; revalidar cada 30 días | Asumida (DEC-072) |
-| PA-PER-06 | M01 | Deuda en el cambio de titularidad | Queda en el saliente; el nuevo solo la asume por convenio (M08) | Respondida (DEC-045) |
-| PA-PER-07 | M01 | Transferencia de contrato | Clonar siempre; el origen queda "no vigente" | Asumida (DEC-072) |
+| PA-PER-06 | M01 | Deuda en el cambio de titularidad | Deuda en el saliente; cambio exige cuenta al día por defecto con excepción supervisada | Respondida (DEC-045, DEC-123) |
+| PA-PER-07 | M01 | Transferencia de contrato | Siempre contrato nuevo en destino; origen no vigente con referencia mutua | Respondida (DEC-124) |
 | PA-PER-08 | M01 | Fallecimiento del titular | Registrar, baja de adhesiones, revocar relaciones y crear tareas, sin cortar servicios | Asumida (DEC-072) |
 | PA-PER-09 | M01 | Cuenta principal | Exactamente una; titular sin cuentas solo como "solicitante" | Asumida (DEC-072) |
 | PA-PER-10 | M01 | Fusión de personas duplicadas | Doble control y reversión durante 30 días | Respondida (DEC-163; ratificación Juan pendiente) |
-| PA-PER-11 | M01 | Datos mínimos de registro | Nombre, una identificación y un contacto | Asumida (DEC-072) |
+| PA-PER-11 | M01 | Datos mínimos de registro | Nombre/razón social, documento, CUIT, domicilio, contactos, FN y sexo (humana), tipo persona | Respondida (DEC-125) |
 | PA-PER-12 | M01 | Autorizaciones desde el portal | Consultar y pagar, solo a mayores de 18 | Asumida (DEC-072) |
-| PA-PER-13 | M01 | Proveedor geográfico | Georef para normalizar/geocodificar; Google Maps para mapa y autocompletado | Respondida (DEC-046) |
+| PA-PER-13 | M01 | Proveedor geográfico | Georef/Google (DEC-046); EE/GAS/AGUA/Internet/TV exigen domicilio normalizado antes del alta | Respondida (DEC-046, DEC-126) |
 | PA-PER-14 | M01 | Conservación de datos personales | Plazos por categoría y anonimización, validados por asesoría legal | Asumida (DEC-072) |
-| PA-PER-15 | M01 | Numeración titular/asociado (ver PA-CFG-P1-01) | Número de titular único; número de asociado en M17 | Respondida (DEC-017) |
+| PA-PER-15 | M01 | Numeración titular/asociado (ver PA-CFG-P1-01) | Una secuencia de titular por tenant; asociado en M17 | Respondida (DEC-017, DEC-127) |
 | PA-PER-16 | M01 | Bloqueo de cobro en caja | Exige autorización de supervisor | Asumida (DEC-072) |
 | PA-TEC-01 | M10 | Cierre de OT en dos pasos (ejecutada/confirmada) | Configurable por operación; dos pasos por defecto en altas, desconexiones, reconexiones y cambios de medidor | Respondida (DEC-039) |
 | PA-TEC-02 | M10 | Hito de activación (ver PA-CAT-16) | Instalación probada + aprovisionamiento confirmado | Respondida (DEC-033) |
@@ -187,7 +189,7 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-CRM-17 | M09 | Numeración de mesa de entradas | Anual ME-AAAA-NNNNN con entradas, salidas y pases con acuse | Asumida (DEC-072) |
 | PA-CRM-18 | M09 | Cobro de visita improcedente (ver PA-TEC-06) | Solo con regla aprobada y aviso previo | Asumida (DEC-072) |
 | PA-FIS-01 | M06 | Uso del CAEA | Solo contingencia; habilitable por punto de venta para masiva si la norma lo permite | Asumida (DEC-072) |
-| PA-FIS-02 | M06 | CESP para LQSP | Sí, en O7, separado del CAEA | Asumida (DEC-072) |
+| PA-FIS-02 | M06 | CESP para LQSP | CESP separado del CAEA en O7; EE, agua y gas por red con `publicServiceSettlement` | Respondida (DEC-152) |
 | PA-FIS-03 | M06 | Obtención del certificado ARCA | Generar clave y CSR en la plataforma + admitir PFX existente | Respondida (DEC-053) |
 | PA-FIS-04 | M06 | Agrupación en rango B/C | Opcional, apagada por defecto, con tope normativo | Asumida (DEC-072) |
 | PA-FIS-05 | M06 | Pagos parciales con conceptos de terceros | Prorrata | Asumida (DEC-072) |
@@ -300,33 +302,33 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-CFG-10 | T04 | Adopción de tablas de plataforma (ver PA-FIS-12) | Referencia siempre; las que afectan cálculos con aviso y aceptación | Asumida (DEC-072) |
 | PA-CFG-11 | T04 | Datos semilla en productivo | Solo demo/sandbox; en productivo copia o plantillas sin importes | Asumida (DEC-072) |
 | PA-CFG-12 | T04 | Límite de campos extra | 50 por entidad, incluidos en la licencia | Asumida (DEC-072) |
-| PA-CFG-13 | T04 | Calles creadas por el tenant | Locales "pendiente de validación" con propuesta opcional a plataforma | Asumida (DEC-072) |
+| PA-CFG-13 | T04 | Calles creadas por el tenant | Alta local inmediata (`notInNationalCatalog`); pasajes rurales; propuesta a plataforma sin bloquear | Respondida (DEC-135) |
 | PA-CMP-01 | M12 | Padrón de proveedores en O3 | Sí, padrón mínimo (razón social, CUIT, condición IVA) y registro simple de ingreso, sin OC obligatoria | Asumida (DEC-072) |
 | PA-CMP-02 | M12 | Nota de pedido | Unificar: la nota de pedido es una liberación contra OC abierta | Asumida (DEC-072) |
 | PA-CMP-03 | M12 | Recepción implícita en la factura (P583) | Sí, con capability: la factura genera una recepción separada que se publica a M13 | Asumida (DEC-072) |
 | PA-CMP-04 | M12 | Tolerancias del control de 3 vías | Cantidad 0 %, precio ±2 % con tope ARS 1.000, configurable por tenant y categoría | Asumida (DEC-072) |
 | PA-CMP-05 | M12 | Portal de proveedores | Invitación individual con rol `supplier` en Landing-autogestión (T02) | Asumida (DEC-072) |
 | PA-CMP-06 | M12 | Ajuste manual de retenciones (P2836) | Sí, con capability, motivo y aprobación, conservando el valor calculado | Asumida (DEC-072) |
-| PA-CMP-07 | M12 | Compras sin OC | Solo categorías definidas (servicios públicos, impuestos y tasas, caja chica, montos menores a umbral), con aprobación posterior | Asumida (DEC-072) |
+| PA-CMP-07 | M12 | Compras sin OC | Categorías habilitadas; impuestos con OP tipo tasa/impuesto y catálogo; aprobación previa si ≥ umbral | Respondida (DEC-154) |
 | PA-CMP-08 | M12 | Habilitación parcial de lo conciliado | Habilitar solo el importe conciliado | Asumida (DEC-072) |
 | PA-CMP-09 | M12 | Compromisos y control presupuestario (AGR-028) | Eventos de compromiso en O8 (comprometido/devengado/pagado); control presupuestario bloqueante como Extensión de M15 | Asumida (DEC-072) |
 | PA-CMP-10 | M12 | Mis Comprobantes | Solo borradores con revisión humana | Asumida (DEC-072) |
 | PA-CMP-11 | M12 | Lectura de facturas con IA | Opt-in por tenant con acuerdo de tratamiento de datos, en O11, siempre con confirmación humana | Asumida (DEC-072) |
 | PA-CMP-12 | M12 | Adelantos y pagos de sueldos | Mover a M16; M12 solo ejecuta OP cuando M16 envía un lote aprobado | Asumida (DEC-072) |
 | PA-CMP-13 | M12 | Concursos y licitaciones | O8, nivel Estándar, con sobre cerrado y acta | Asumida (DEC-072) |
-| PA-CMP-14 | M12 | Compras compartidas entre servicios | Obligatoria cuando la línea abastece más de un servicio, por porcentaje o cantidad, sumando 100 % | Asumida (DEC-072) |
+| PA-CMP-14 | M12 | Compras compartidas entre servicios | Obligatoria multi-servicio; modelos de imputación configurables (% que suman 100 %) | Respondida (DEC-155) |
 | PA-CMP-15 | M12 | Habilitación de pago (P2201/P2457) | Automática por conciliación sin excepciones; manual con capability y bandas T11 | Asumida (DEC-072) |
-| PA-CON-01 | M15 | Modo y granularidad de contabilización | Tiempo real por operación en ERP administrativo (compras, tesorería, stock, sueldos, capital) y resumen diario por servicio y concepto en facturación y cobranza masiva... | Asumida (DEC-072) |
-| PA-CON-02 | M15 | Evento sin cuenta configurada | No se bloquea el origen; el evento queda pendiente y bloquea el cierre del período | Asumida (DEC-072) |
+| PA-CON-01 | M15 | Modo y granularidad de contabilización | Tiempo real en ERP admin; resumen diario por servicio/concepto en FAC/COB masivas (`PRM-CON-014`) | Respondida (DEC-144) |
+| PA-CON-02 | M15 | Evento sin cuenta configurada | No bloquea origen; cuenta puente provisional; reimputar y saldo cero al cierre | Respondida (DEC-145) |
 | PA-CON-03 | M15 | Contabilidad durante el paralelo con ProCoop | La contabilidad oficial sigue en ProCoop hasta el by-pass; CoopApps contabiliza todo en un plan marcado no oficial y concilia contra ProCoop; se oficializa en el by-pass | Respondida (DEC-069) |
 | PA-CON-04 | M15 | Anulación y eliminación de asientos | Borradores eliminables; contabilizados de período abierto no transcripto → anulación lógica; resto → contraasiento | Asumida (DEC-072) |
 | PA-CON-05 | M15 | Más de un plan oficial | Un plan operativo por ejercicio; los demás analíticos por equivalencias | Asumida (DEC-072) |
 | PA-CON-06 | M15 | Marco normativo de estados contables | Normas contables profesionales FACPCE aplicables a cooperativas (RT 24 y vigentes [VERIFICAR]) y requisitos INAES, en plantilla versionada validada por el contador | Asumida (DEC-072) |
 | PA-CON-07 | M15 | Ajuste por inflación | Ajuste integral al cierre del ejercicio en CoopApps, con opción mensual | Asumida (DEC-072) |
 | PA-CON-08 | M15 | Libros rubricados | Hojas rubricadas en papel y libros digitales cuando el organismo de la jurisdicción lo admita | Asumida (DEC-072) |
-| PA-CON-09 | M15 | Control presupuestario | Advertir y exigir autorización para exceder | Asumida (DEC-072) |
-| PA-CON-10 | M15 | Momento del asiento de cobros en caja | Al confirmar el pago; el cierre de período exige cajas cerradas | Asumida (DEC-072) |
-| PA-CON-11 | M15 | Provisiones automáticas | SAC, vacaciones e incobrables automáticos y configurables | Asumida (DEC-072) |
+| PA-CON-09 | M15 | Control presupuestario | Advertir/exigir autorización solo si presupuesto habilitado (`con.budget.enabled`) | Respondida (DEC-146) |
+| PA-CON-10 | M15 | Momento del asiento de cobros en caja | Recomendado al confirmar pago (`PRM-CON-025`); contrapuesto mesa pendiente DEC | Pendiente mesa (default A; coherente DEC-144) |
+| PA-CON-11 | M15 | Provisiones automáticas | SAC, vacaciones e incobrables automáticos; base utilidades menos amortizaciones | Respondida (DEC-147) |
 | PA-CON-12 | M15 | Alcance del presupuesto | Presupuesto económico por cuenta, centro y servicio con compromisos de compras en O8; financiero (flujo de fondos) en una etapa posterior | Asumida (DEC-072) |
 | PA-CON-13 | M15 | Cuentas de orden en el cierre | Se incluyen en el cierre patrimonial y se reabren en la apertura | Asumida (DEC-072) |
 | PA-CON-14 | M15 | Ingresos devengados no facturados | Provisión al cierre configurable (desactivada por defecto) con reversión automática | Asumida (DEC-072) |
@@ -514,7 +516,7 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-WFL-20 | T11 | Comparación contra fuentes oficiales | Padrón de ARCA desde O2 y otras fuentes (identidad provincial o nacional) a demanda del tenant; una diferencia marca el paso para revisión, no bloquea | Asumida (DEC-072) |
 | PA-WFL-21 | T11 | Importe de referencia para los tramos de aprobación | Bruto, que es lo que sale de caja, con opción de neto por tipo de operación | Asumida (DEC-072) |
 | PA-TAR-19 | M04 | Propiedad de los factores de gas y de los cargos por evento | Factores de gas en M04; disparador y filtros de cargos por evento en M02, y precio, fundamento y bonificaciones en M04 | Asumida (DEC-072) |
-| PA-CAT-17 | M02 | Gas envasado (HUE-GAS-02) | Variante "envasado" como venta con stock (M13) y entrega (M10), sin medidor ni corrección, habilitable por tenant | Respondida (DEC-082) |
+| PA-CAT-17 | M02 | Gas envasado (HUE-GAS-02) | Venta por stock (M13/M10); etiqueta de catálogo, no SP tarifario con medidor | Respondida (DEC-082, DEC-143) |
 | PA-CAT-18 | M02 | Conceptos de terceros sin servicio propio (HUECO-TAS-01) | Siempre cuelgan de un contrato propio del socio, con perfil de servicio "convenio de terceros" de tipo accesorio | Respondida (DEC-083) |
 | PA-CAT-19 | M02 | Correo electrónico y pack SMS (HUECO-OTR-03) | Servicios de M02 con aprovisionamiento por T06 y cupo/consumo, habilitables por tenant | Respondida (DEC-084) |
 | PA-TEC-19 | M10 | Portabilidad numérica (HUE-TEL-05) | "No aplica" por defecto (cooperativa sin numeración propia); operación técnica de portabilidad entrante/saliente habilitable por tenant | Asumida (DEC-072) |
@@ -595,12 +597,14 @@ Registro único de las preguntas de decisión del solicitante surgidas en los an
 | PA-UXD-19 | T03 | Sincronización posterior a la ronda de residuales: mapa del portal y rótulo corto | Correspondencia de PAN-POR-19, 52, 55 y 91 con los ítems del mapa (misma app y recurso como principal); rótulo corto "Cuentas" también en CTR-UXD-12 | Asumida (DEC-072) |
 | PA-DAT-05 | T05 | Sincronización posterior a la ronda de residuales: catálogo de colecciones | Prevalece el anexo dueño: el catálogo toma los nombres del §7 del dueño y registra destinos y valores nuevos en §7.2.1 y §8.1 (`indicatorId` + `indicatorCode`, `kpiAlertRuleId`, `migrationIssues.ruleId` + `ruleCode`, `apiUsageDaily.date`) | Asumida (DEC-072) |
 | PA-WFL-24 | T11 | Sincronización posterior a la ronda de residuales: alias de M13 y comando de OT en EVT-CRM-13 | Fila de alias en §12.4, nombre anterior citado en EVT-STK-12, comando en el campo `command` de EVT-CRM-13 (no es tipo de evento) y §12.10 actualizado | Asumida (DEC-072) |
-| PA-FIS-23 | M06, M05 | Conceptos accesorios admitidos dentro de la liquidación de servicios públicos en la factura agrupada (DEC-093) | Solo tasas, contribuciones y cargos regulados que acompañan al servicio público y que el contador declare como accesorios; internet, telefonía, TV, sepelio y servicios sociales siempre en factura común | Pendiente (contador) |
+| PA-FIS-23 | M06, M05 | Conceptos accesorios admitidos dentro de la liquidación de servicios públicos en la factura agrupada (DEC-093) | Solo conceptos autorizados por Ley 10545, reglamentos de gas u otra norma con lista y orden explícitos | Respondida (DEC-153) |
 | PA-FIS-24 | M06 | Norma que obliga a usar la LQSP, vía de autorización (CESP, CAE o CAEA) y efecto de las RG 5003 y 5866/2026 (DEC-094) | Mantener CESP separado del CAEA (PA-FIS-02) hasta que el contador confirme; la RG 3571/2013 se sigue tratando como régimen de información | Pendiente (contador) |
 | PA-FIS-25 | M06, M17 | Obligaciones y exenciones propias de la cooperativa: exención de Ingresos Brutos de Córdoba para cooperativas eléctricas, Contribución Especial sobre el Capital Cooperativo y reforma de Ganancias 2026 (DEC-095) | No precargar ninguna; el contador confirma cada una con su fundamento y vigencia y el tenant la da de alta en el registro de M06 | Pendiente (contador) |
 | PA-FIS-26 | M06 | Alícuota de IVA del 27 % a responsables inscriptos según el uso del suministro (DEC-102) | Condición por uso desactivada por defecto; se activa por tenant y servicio solo con la confirmación del contador | Pendiente (contador) |
 
 **Cierre del cuestionario (04-11-2026):** 516 preguntas registradas desde las §21 de todos los anexos completos, T05 y los huecos de decisión de `05-registro-huecos.md`; 93 respondidas por el solicitante (DEC-011 a DEC-084) y 423 asumidas con la opción recomendada (DEC-072). Las preguntas que surjan de anexos nuevos (T05 DAT) se agregan al final de esta tabla con el mismo criterio.
+
+**Actualización consolidado stakeholder (30-11-2026):** 42 de las 43 PA con DEC-121…163 pasan a `Respondida` en esta tabla; **PA-CON-10** queda `Pendiente mesa` (contrapuesto); contadores de filas respondidas/asumidas se actualizarán en el próximo cierre de inventario de PA.
 
 **Actualización por el cierre de la corrección de inconsistencias (05-11-2026):** 555 preguntas registradas (antes 516 en el cierre del 04-11-2026; 517 filas con PA-DAT-02); 98 respondidas por el solicitante (antes 93), 456 asumidas con la opción recomendada (DEC-072; antes 423) y 1 reemplazada. Se agregaron al final de la tabla las 38 PA que los anexos registraron en su §21 durante la corrección: PA-PER-17, 18; PA-CAT-20, 21, 22; PA-MED-14; PA-TAR-20; PA-FAC-21, 22; PA-FIS-19, 20, 21; PA-COB-19, 20; PA-MOR-21; PA-CRM-19; PA-TEC-21, 22; PA-STK-10; PA-TES-18; PA-CON-18; PA-SUE-16, 17; PA-INS-12; PA-SOC-16, 17, 18; PA-POR-20, 21; PA-CFG-14; PA-DAT-03; PA-INT-26; PA-MIG-20; PA-NFR-22, 23; PA-COM-17, 18; PA-WFL-22. Pasan a respondidas, porque su anexo ya aplica la DEC: PA-IAM-12 (DEC-043), PA-CFG-02 (DEC-046), PA-CFG-04 (DEC-020), PA-MOR-20 (DEC-052) y PA-POR-04 (DEC-067); PA-CFG-P1-02 sigue asumida y anota la respuesta parcial de DEC-064.
 
