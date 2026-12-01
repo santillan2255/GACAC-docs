@@ -184,7 +184,7 @@ Capabilities completas del módulo: `per.personas.{ver,crear,editar,exportar,reg
 | RF-PER-006 | Datos laborales de la persona: lugar de trabajo, domicilio y teléfono laboral, fecha y usuario de control. | CAT `PERSONAS_EXTRAS` | Estándar | O2 | Adoptado | Se cargan como conjunto de campos extra precargado "Datos laborales". |
 | RF-PER-007 | Datos extra configurables y tipados por entidad (persona, titular, cuenta, inmueble, punto de prestación) que reemplazan las tablas `*_EXTRAS`. | DFA M3 `PERSONAS_EXTRAS`; CAT `SUMSOC_EXTRAS`, `SERSOC_EXTRAS` | Estándar | O2 | Adoptado | El administrador define un campo fecha obligatorio; el alta lo valida; el campo es filtrable y exportable. |
 | RF-PER-008 | Asociar documentación a la persona y controlar su vencimiento. | BASE §3; CAT `ADJUNTOS` tipo 14 | Núcleo | O2 | Informado | Un documento con vencimiento aparece en "por vencer" N días antes y en "vencido" después. |
-| RF-PER-009 | Registrar el fallecimiento con fecha, evidencia, efectos sobre adhesiones y beneficios y tareas pendientes. | RN-06 §10, §23.2 `Registrar_Fallecimiento`; INV `frmTitular_Fallecimiento`, `abm_adhsoc.btnRegistrarFallecimiento` | Núcleo | O2 | A validar (PA-PER-08) | Se registra la fecha; se dan de baja adhesiones y beneficios de la persona; se crean tareas de baja del titular, transferencia y cambio de garante en M09; no se corta ningún servicio. |
+| RF-PER-009 | Registrar el fallecimiento con fecha, evidencia, efectos sobre adhesiones y beneficios y tareas pendientes. | RN-06 §10, §23.2 `Registrar_Fallecimiento`; DEC-166 | Núcleo | O2 | Adoptado (DEC-166; PA-PER-08) | Se registra la fecha; se dan de baja adhesiones y beneficios; tareas en M09 incluyen transferencia de titularidad/sucesión (INAES); no se corta ningún servicio. |
 | RF-PER-010 | Revertir un fallecimiento registrado por error, con aprobación y reversión documentada de sus efectos. | AGR-003 (reversión) | Estándar | O2 | Adoptado | La reversión reactiva las adhesiones dadas de baja por ese evento y deja ambos hechos en la historia. |
 | RF-PER-011 | Estados de la persona: activa, fallecida, fusionada, archivada (anonimizada). | AGR-003 | Núcleo | O2 | Adoptado | Una persona fusionada no admite operaciones y redirige a la persona que la absorbió. |
 | RF-PER-012 | Política "exigir fecha de nacimiento o fecha de alta" en personas. | V2 2941 | Estándar | O2 | Adoptado | Con la política activa el alta sin ambas fechas se rechaza con error en línea. |
@@ -201,16 +201,16 @@ Capabilities completas del módulo: `per.personas.{ver,crear,editar,exportar,reg
 |---|---|---|---|---|---|---|
 | RF-PER-018 | Varias identificaciones por persona (DNI, CUIT, CUIL, CDI, LE, LC, pasaporte, cédula extranjera, otro), una principal, según catálogo de tipos con códigos ARCA, INAES, ENARGAS y SENASA. | CAT `DOCUMENT`; RN-06 §23.5 `EsDni`/`GetDocument` | Núcleo | O2 | Adoptado | Una persona humana tiene DNI principal y CUIL relacionado; el tipo DNI tiene código ARCA 96, CUIL 86 y CUIT 80. |
 | RF-PER-019 | Validar formato y dígito verificador de CUIT/CUIL en el momento de la carga. | DFA M3 mejora "Validaciones"; RN-06 §3.1 `ValidaCuit` | Núcleo | O2 | Informado | Un CUIT con dígito incorrecto muestra error en línea; uno correcto queda en estado "dígito válido". |
-| RF-PER-020 | Verificar la CUIT/CUIL contra el padrón de ARCA, guardar la constancia (denominación, estado de la clave, condición frente al IVA, domicilio fiscal, actividades) y el resultado. | DFA M3 mejora; RN-06 §3.1 (`clsInformes_Titulares` contrasta con ARCA) | Estándar | O4 | A validar (PA-PER-05) | Con el servicio disponible se guarda la constancia; si no responde, queda "pendiente de verificación" y el job reintenta. |
+| RF-PER-020 | Verificar la CUIT/CUIL contra el padrón de ARCA, guardar la constancia (denominación, estado de la clave, condición frente al IVA, domicilio fiscal, actividades) y el resultado. | DFA M3 mejora; RN-06 §3.1 (`clsInformes_Titulares` contrasta con ARCA); DEC-165 | Estándar | O4 | Adoptado (DEC-165; PA-PER-05) | Con el servicio disponible se guarda la constancia; si no responde, queda "pendiente de verificación" y el job reintenta. Sin consulta si consumidor final / NC sin CUIT. |
 | RF-PER-021 | Relacionar DNI y CUIT/CUIL de la misma persona solo cuando la relación está verificada. | BASE §83 | Núcleo | O2 | Informado | Un CUIT cuyo número de documento interno no coincide con el DNI queda como discrepancia y no se relaciona. |
-| RF-PER-022 | Proponer el CUIL calculado a partir de DNI y sexo como identificación "no verificada", sin usarlo fiscalmente hasta verificarlo. | RN-06 §2 `CrearPersona`/`GenerarCuit` | Estándar | O2 | A validar (PA-PER-04) | El CUIL propuesto aparece con marca "calculado, sin verificar" y la emisión que exige CUIT no lo acepta. |
+| RF-PER-022 | Proponer el CUIL calculado a partir de DNI y sexo como identificación "no verificada", sin usarlo fiscalmente hasta verificarlo. | RN-06 §2 `CrearPersona`/`GenerarCuit`; DEC-164 | Estándar | O2 | Adoptado (DEC-164; PA-PER-04) | El CUIL propuesto aparece con marca "calculado, sin verificar" y la emisión que exige CUIT no lo acepta. |
 | RF-PER-023 | Alertar al confirmar la ficha si la CUIT de la persona no es correcta. | V2 2979 | Estándar | O2 | Adoptado | Con la política activa, guardar una ficha con CUIT inválida muestra advertencia o error según el nivel configurado. |
 | RF-PER-024 | Exigir CUIT cuando la condición IVA de la cuenta lo requiere, en el momento de habilitar la contratación o la emisión, no en el registro. | RN-06 §3.1 `SITIVA.REQ_CUIT`; BASE §67, §83 | Núcleo | O2 | Informado | Una cuenta Responsable Inscripto sin CUIT verificada no puede activar contratos; un usuario registrado sin CUIT sí puede iniciar solicitudes. |
 | RF-PER-025 | Unicidad de identificación (tipo + número) por tenant, con excepciones por política registradas y aprobadas; **fase migración** con duplicados tolerados hasta saneamiento (DEC-121). | RN-06 §3.1; V2 2077, V2 3196 | Núcleo | O2 | Adoptado (DEC-044, DEC-121; PA-PER-02) | Tras el corte comercial PER, crear una segunda persona con el mismo DNI se rechaza salvo excepción aprobada; durante migración los duplicados quedan en bandeja hasta fusionar o regularizar. |
 | RF-PER-026 | Excepción de identificación (persona sin DNI ni CUIT en supuestos definidos) con documento alternativo, aprobación y sin inventar números. | BASE §83 | Estándar | O2 | Informado | Un extranjero con pasaporte se registra con pasaporte; el sistema nunca genera un DNI ficticio. |
 | RF-PER-027 | Tipo de documento por defecto para personas físicas y jurídicas configurable. | V2 591, V2 592 | Estándar | O2 | Adoptado | Al elegir persona jurídica el tipo propuesto es CUIT. |
 | RF-PER-028 | Historial de verificaciones de cada identificación (fuente, fecha, actor, resultado, evidencia). | AGR-010; BASE §97.1 | Estándar | O2 | Adoptado | La ficha muestra todas las verificaciones con su resultado y quién las hizo. |
-| RF-PER-029 | Revalidación periódica configurable de la condición fiscal contra el padrón de ARCA, con informe de diferencias. | DFA M3 mejora; BASE §98 | Extensión | O4 | A validar (PA-PER-05) | El job mensual lista las cuentas cuya condición IVA difiere de la constancia vigente sin cambiarla automáticamente. |
+| RF-PER-029 | Revalidación periódica configurable de la condición fiscal contra el padrón de ARCA, con informe de diferencias. | DFA M3 mejora; BASE §98; DEC-165 | Extensión | O4 | Adoptado (DEC-165; PA-PER-05) | El job mensual lista las cuentas cuya condición IVA difiere de la constancia vigente sin cambiarla automáticamente; aplica el mismo filtro fiscal que RF-PER-020. |
 | RF-PER-175 | **Personas migradas sin ningún documento** (DEC-099): la persona que llega de ProCoop sin ninguna identificación se crea con `identificationStatus = documentPending` (no se inventa un número, RF-PER-026); queda fuera del control de duplicados por documento y se compara por nombre y domicilio con aviso (RN-PER-136); entra en el informe de migración; genera una tarea de regularización en M09 con responsable; y, mientras siga pendiente, no puede recibir comprobantes fiscales que exijan identificar al receptor por documento (la validación al emitir es de M05). La regularización carga y valida el documento, ejecuta el control de duplicados por documento y pasa la persona a `identified`. Bandeja y filtro "documento pendiente" en PAN-PER-03. | DEC-099; contraste NucleoTransversal aporte A7; T07 (migración de LAG) | Núcleo | O2 | Adoptado | Una persona migrada sin documento aparece con chip "Documento pendiente", en el informe de migración y con una tarea abierta en M09; una segunda persona con el mismo nombre y domicilio genera aviso pero no bloquea; al cargarle un DNI ya usado por otra persona se abre un caso de duplicado; la emisión de un comprobante que exige documento del receptor para esa persona es rechazada por M05 con el motivo. |
 
 ### 5.3 Contactos, preferencias y consentimientos
@@ -253,7 +253,7 @@ Capabilities completas del módulo: `per.personas.{ver,crear,editar,exportar,reg
 | ID | Requisito | Origen | Prioridad | Ola | Estado | Criterio de aceptación |
 |---|---|---|---|---|---|---|
 | RF-PER-055 | Alta de cuenta para un titular con número único, fecha de alta, domicilio postal, condición IVA, contactos y entrega de factura. | CAT `SUMSOC`; RN-06 §2 `Guardar_SUMSOC`, §23.1 `Completar_Sumsoc`; INV `abm_SumSoc` | Núcleo | O2 | Adoptado | La cuenta nueva toma la fecha de hoy como alta y deja el evento "Cuenta creada" en la historia. |
-| RF-PER-056 | Exactamente una cuenta principal por titular con cuentas; cambiar la principal en una sola transacción. | RN-06 §2 `Validar_Titular`; V2 2374, V2 3164, V2 3193; INV `abm_SumSoc.chPrincipal` | Núcleo | O2 | A validar (PA-PER-09) | Marcar otra cuenta como principal desmarca la anterior; nunca quedan cero ni dos principales. |
+| RF-PER-056 | Exactamente una cuenta principal por titular con cuentas; cambiar la principal en una sola transacción. | RN-06 §2 `Validar_Titular`; DEC-167 | Núcleo | O2 | Adoptado (DEC-167; PA-PER-09) | Una principal si hay cuentas; titular puede tener cuenta no principal para ventas sin servicio (`PRM-PER-007`). |
 | RF-PER-057 | Cerrar una cuenta sin contratos vigentes, con motivo; reabrirla con aprobación. El saldo pendiente se informa desde M07 y no impide cerrar la estructura si la política lo permite. | AGR-003; RN-06 §23.2 | Núcleo | O2 | Adoptado | Cerrar una cuenta con contratos activos se rechaza con la lista; una cerrada con saldo sigue visible en cobranza. |
 | RF-PER-058 | Condición IVA por cuenta (catálogo de M06) con valor propuesto desde el perfil fiscal del titular y advertencia si difiere de la constancia de ARCA. | RN-06 §2 (`COD_SIT` → `SITIVA`), §23.5 `GetSituacionImpositiva`; DFA M3 "Datos de cada cuenta" | Núcleo | O2 | Adoptado | Sin cuenta, la condición propuesta es Consumidor Final; una cuenta Exento con constancia Responsable Inscripto muestra advertencia. |
 | RF-PER-059 | Datos de Ingresos Brutos de la cuenta (situación, número de inscripción, "no resetear", "no cobrar percepción", alícuota determinada), cuyos catálogos y cálculo son de M06. | RN-06 §23.6 `ReasignarIngresoBrutos`, `RegistrarIi_BB`; V2 2312; INV `abm_SumSoc.chkNo_REset`, `chkNocobrarPercepcion`, `btnAlicuota` | Estándar | O4 | Adoptado | Una cuenta marcada "no resetear" no cambia en la reasignación masiva de M06. |
@@ -1728,7 +1728,7 @@ Todos se administran en PAN-PER-22 mediante el motor de T04, con historia y audi
 | PRM-PER-011 | `per.identifiers.duplicateOnlyIfPreviousClosed` | bool | tenant | `true` | La excepción exige que la persona anterior no tenga titularidad activa. | V2 3196 |
 | PRM-PER-012 | `per.identifiers.proposeCalculatedCuil` | bool | tenant | `true` | Proponer CUIL calculado como no verificado (PA-PER-04). | `GenerarCuit` |
 | PRM-PER-013 | `per.identifiers.invalidTaxIdLevel` | enum `off`, `warn`, `block` | tenant | `block` | Nivel ante CUIT con dígito incorrecto al confirmar la ficha. | V2 2979 |
-| PRM-PER-014 | `per.arca.verificationPolicy` | object `{ onCreate: bool, onChange: bool, periodicDays: int, mismatchLevel: warn/block }` | tenant | `{ true, true, 30, warn }` | Cuándo verificar en ARCA y qué hacer con discrepancias (PA-PER-05). | `clsInformes_Titulares` |
+| PRM-PER-014 | `per.arca.verificationPolicy` | object `{ onCreate: bool, onChange: bool, periodicDays: int, mismatchLevel: warn/block, requireTaxId: bool, skipConsumerFinal: bool }` | tenant | `{ true, true, 30, warn, true, true }` | Cuándo verificar en ARCA; solo con CUIT y si no es CF/NC (DEC-165; PA-PER-05). | `clsInformes_Titulares` |
 | PRM-PER-015 | `per.identifiers.defaultTypeLegal` | ref `identityDocumentTypes` (CTR-DAT-14) | tenant | CUIT | Tipo por defecto para jurídicas. | V2 591 |
 | PRM-PER-016 | `per.identifiers.defaultTypeNatural` | ref `identityDocumentTypes` (CTR-DAT-14) | tenant | DNI | Tipo por defecto para humanas. | V2 592 |
 | PRM-PER-017 | `per.persons.requireBirthOrRegistrationDate` | bool | tenant | `false` | Exigir fecha de nacimiento o de alta. | V2 2941 |
@@ -2169,16 +2169,18 @@ Conciliación final: informe por tenant con conteos origen/destino por tabla, di
 - **Pregunta:** ¿se propone el CUIL calculado a partir de DNI y sexo?
 - **Contexto:** ProCoop lo genera y guarda; puede no coincidir con el real (prefijo 23/24 o cambio de sexo registral).
 - **Opciones:** **A (Recomendada):** proponer como "no verificado" y no usarlo fiscalmente hasta verificar en ARCA o con documento. **B:** no calcular nunca. **C:** usarlo como válido (como ProCoop).
-- **Impacto:** se aplica A.
+- **Impacto:** se aplica A (**DEC-164**; acuerdo contrapuestos 01-12-2026).
 - **Bloquea:** RF-PER-022, RN-PER-006, migración del `CDI`.
+- **Estado:** Respondida (DEC-164).
 
 ### PA-PER-05 — Verificación en ARCA
 
 - **Pregunta:** ¿cuándo se consulta el padrón de ARCA y con qué credenciales?
 - **Contexto:** ProCoop solo lo hace en un informe; hace falta certificado y el servicio tiene límites.
 - **Opciones:** **A (Recomendada):** al alta y al cambio de CUIT, más revalidación periódica configurable (30 días), con certificado gestionado por la plataforma o el tenant; discrepancias advierten. **B:** solo a pedido del operador. **C:** al alta y bloquear ante discrepancia.
-- **Impacto:** se aplica A; sin certificado queda "pendiente".
+- **Impacto:** A con filtro: solo si hay CUIT y condición distinta de consumidor final / no categorizado (**DEC-165**).
 - **Bloquea:** RF-PER-020, RF-PER-029, JOB-PER-01/10, PRM-PER-014.
+- **Estado:** Respondida (DEC-165).
 
 ### PA-PER-06 — Deuda en el cambio de titularidad
 
@@ -2203,16 +2205,18 @@ Conciliación final: informe por tenant con conteos origen/destino por tabla, di
 - **Pregunta:** ¿qué hace el sistema al registrar el fallecimiento de un titular?
 - **Contexto:** ProCoop da de baja adhesiones y beneficios y avisa tareas; no corta servicios.
 - **Opciones:** **A (Recomendada):** registrar con evidencia, dar de baja adhesiones y beneficios de la persona, revocar relaciones, crear tareas (sucesión, garante) y no cortar ni facturar distinto. **B:** además bloquear nuevas contrataciones de la cuenta. **C:** solo registrar la fecha.
-- **Impacto:** se aplica A.
+- **Impacto:** A; tarea explícita de transferencia de titularidad / INAES (**DEC-166**).
 - **Bloquea:** RF-PER-009, RN-PER-014.
+- **Estado:** Respondida (DEC-166).
 
 ### PA-PER-09 — Cuenta principal y titular sin cuentas
 
 - **Pregunta:** ¿todo titular activo debe tener exactamente una cuenta principal?
 - **Contexto:** V2 2374, 3164, 3193 y 2324 crean excepciones.
 - **Opciones:** **A (Recomendada):** exactamente una principal si tiene cuentas; sin cuentas solo en estado "solicitante"; excepciones de V2 3164/3193 como políticas. **B:** principal opcional. **C:** como ProCoop, todo por parámetro.
-- **Impacto:** se aplica A.
+- **Impacto:** A; al menos una cuenta (no necesariamente principal) para ventas sin servicio conectado (**DEC-167**).
 - **Bloquea:** RF-PER-056, RN-PER-029, RN-PER-030.
+- **Estado:** Respondida (DEC-167).
 
 ### PA-PER-10 — Control de la fusión de personas
 
@@ -2607,3 +2611,4 @@ Cada parámetro V2 y PMovil del grupo TITULARES (líneas 340–656) que gobierna
 | DEC-096 (contraste NucleoTransversal, aporte A4) | Membresía de asociado por entidad jurídica: la proyección de M01 y la ficha 360 muestran una membresía por entidad (M17 §7.1 `associateMemberships.legalEntityId`) | RF-PER-044; §7.3 `holders.memberships` (antes `membership`); PAN-PER-02 (encabezado y pestaña "Asociado y capital"); PAN-PER-03 (filtro de condición de asociado por entidad); §12 consumo de EVT-INS-02/04/06 |
 | DEC-102 (contraste NucleoTransversal, §6 punto 2) | Uso del inmueble como condición opcional de alícuota en M06 | RF-PER-089; §7.7 `usageId`; §7.18 `premiseUsages` (`usageClass`) |
 | DEC-104 punto 2 | `RESPONSA` = técnicos de campo (T07), no garantes | Glosario "Relación" y "Garante"; RF-PER-101; §7.9 `subjectPersonId`; §19 (fila `RESPONSA`); §22.3; CTR-PER-22 |
+| DEC-164…167 (contrapuestos 01-12-2026) | CUIL propuesto; ARCA filtrado; fallecimiento; cuenta principal | RF-PER-022, 020, 029, 009, 056; PRM-PER-014; PA-PER-04…09 |

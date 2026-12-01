@@ -222,7 +222,7 @@ Prioridad: N = Núcleo, E = Estándar, X = Extensión.
 | RF-STK-049 | Precintos y accesorios vinculados a la unidad (fuente, patch cord, antena), cada uno opcionalmente serializado. | BASE §7 ("precintos y accesorios") | E | O3 | Informado | El retiro de una ONU verifica que vuelva la fuente asociada o registra faltante. |
 | RF-STK-050 | Impedir instalaciones simultáneas o incompatibles: una unidad solo puede estar aplicada en un contrato a la vez; compatibilidad modelo–servicio/tecnología configurable. | BASE §7, CU-07 (excepción) | N | O3 | Informado | Intentar aplicar MED-002 ya instalado en otro suministro se rechaza `stk/serial-already-applied`. |
 | RF-STK-138 | Lotes con número, fecha de fabricación, fecha de vencimiento, proveedor y tipo de lote; trazabilidad lote → destinos; sugerencia de consumo por vencimiento más próximo (FEFO) y bloqueo de lotes vencidos configurable. | DFA M17 (`TIPOLOTE`) | E | O8 | Adoptado | Un lote de cloro vencido no se ofrece en consumos si el bloqueo está activo. |
-| RF-STK-051 | Costo por serie: los serializados conservan el costo de su ingreso y se valorizan por identificación específica cuando así lo define el método (PA-STK-01). | RN-08 §8.4 ("Trazables se valorizan por número de serie"), §15.4 `RegistrarTrazabilidad`; RN-09 §6.4 (V2 #2416) | N | O3 | A validar (PA-STK-01) | El costo de MOD-DEMO-001 es ARS 20.000 aunque el PPP del modelo sea otro. |
+| RF-STK-051 | Costo por serie: los serializados conservan el costo de su ingreso y se valorizan por identificación específica cuando así lo define el método (PA-STK-01). | RN-08 §8.4 ("Trazables se valorizan por número de serie"), §15.4 `RegistrarTrazabilidad`; DEC-173 | N | O3 | Adoptado (DEC-173; PA-STK-01) | El costo de MOD-DEMO-001 es ARS 20.000 aunque el PPP del modelo sea otro. |
 | RF-STK-052 | Equipos de propiedad del socio o de terceros: registro opcional de identificadores (MAC, serie) para aprovisionamiento y soporte, sin existencia ni valorización propia. | BASE §73 (modalidades "u otra modalidad que se defina"), §86 | E | O3 | A validar (PA-STK-08) | Un router propio del socio se registra con MAC y no aparece en el stock valorizado. |
 | RF-STK-053 | Búsqueda global por cualquier identificador (serie, MAC, GPON SN, matrícula) desde admin, app de campo y CRM. | BASE §7 | N | O3 | Adoptado | Buscar la MAC devuelve la unidad, su estado y contrato. |
 
@@ -290,7 +290,7 @@ Prioridad: N = Núcleo, E = Estándar, X = Extensión.
 
 | ID | Requisito | Origen | Prioridad | Ola | Estado | Criterio de aceptación |
 |---|---|---|---|---|---|---|
-| RF-STK-089 | Costeo perpetuo según el método aprobado (PPP móvil por defecto, PEPS opcional, identificación específica para serializados), calculado al registrar cada movimiento. | AGR-026 ("método de valoración aprobado"); RN-08 §8.4, §13.8; RN-09 §6.4 (V2 #2341) | N | O3 | A validar (PA-STK-01) | Ingresos de 10 a ARS 100 y 10 a ARS 120 dan PPP ARS 110; una salida de 5 se valoriza a ARS 550. |
+| RF-STK-089 | Costeo perpetuo según el método aprobado (PPP móvil por defecto, PEPS opcional, identificación específica para serializados), calculado al registrar cada movimiento si `PRM-STK-061` está activo. | AGR-026; RN-08 §8.4, §13.8; DEC-173 | N | O3 | Adoptado (DEC-173; PA-STK-01) | Ingresos de 10 a ARS 100 y 10 a ARS 120 dan PPP ARS 110; una salida de 5 se valoriza a ARS 550. |
 | RF-STK-090 | Costo de ingreso desde la recepción (precio de OC/remito); si llega la factura con precio distinto, M12 informa la diferencia y STK registra un **movimiento de valor** (sobre existencia remanente y, por lo ya consumido, al costo de consumo), sin reescribir movimientos históricos; fallback al costo de reposición si no hay precio. | RN-08 §8.4 (`GetIngresosAValorizar`, `ActualizarPrecios`), §7.6 (`ModificaPrecioStock_Remito`) | N | O8 | Adoptado | Una diferencia de ARS 1.000 sobre 10 unidades con 4 consumidas ajusta 600 en existencia y 400 en costo de consumo. |
 | RF-STK-091 | Valorización a una fecha con métodos alternativos para análisis (PEPS, UEPS, PPP, precio de venta, precio de costo), sin alterar el costo contable; productos con saldo negativo se informan aparte y no se valúan. | RN-08 §8.4, §15.4 `GetValorizacionStock`; RN-09 §6.4 (V2 #2341) | E | O8 | Adoptado | El informe muestra el método usado y lista aparte los negativos. |
 | RF-STK-092 | Revaluación por índice del rubro (factor = índice mes hasta / índice mes del movimiento), al costo de reposición o manual, como movimiento de valor aprobado; revaluación automática opcional al actualizar costos. | RN-08 §8.4, §15.4 `clsRevaluacion`; RN-09 §6.4 (V2 #3041, #3042) | E | O8 | Adoptado | Falta un índice del período ⇒ la revaluación se aborta con error descriptivo. |
@@ -1947,6 +1947,7 @@ El marco general (conectores, credenciales en bóveda, reintentos, estado observ
 | PRM-STK-057 | `stk.customerOwnedDevices.register` | bool | S | `true` | Registrar equipos propiedad del socio (PA-STK-08). | — |
 | PRM-STK-058 | `stk.services.noCommercialStock` | bool | S | `false` | Servicio sin stock comercial (RF-STK-132). Es un parámetro por servicio, no un servicio interno: lo consultan M02 (catálogo) y M11 al vender (PA-STK-11). | — |
 | PRM-STK-059 | `stk.retrieval.requireReview` | bool | T | `true` | Equipos retirados pasan siempre por revisión. | — |
+| PRM-STK-061 | `stk.costing.perpetualEnabled` | bool | T | `true` | Si está activo, recalcula costo perpetuo en cada movimiento; si no, solo informes de valorización (DEC-173; PA-STK-01). Distinto de `stk.valuation.autoPostToLedger` (contabilidad en M15). | — |
 | PRM-STK-060 | `stk.valuation.autoPostToLedger` | bool | T | `false` | Si `true`, M13 solicita asiento automático de costo en M15 al registrar movimientos; si `false`, informes de valorización y asiento manual (DEC-139; alias PRM-STK-P4-013 en T04b). | — |
 | PRM-STK-060 | `stk.housing.voucherDocTypes` | ref tipos | T | — | Comprobante de retiro de materiales de viviendas / obra por defecto para vales de vivienda (lo usa M18; contabilidad en M15). | (RN-08 §12.3 P755, P2670) |
 
@@ -2185,8 +2186,9 @@ Orden de carga: maestros → depósitos y ubicaciones → artículos → saldos 
   - A) PPP móvil por artículo a nivel tenant e identificación específica para serializados **(Recomendada)** — cálculo simple, transferencias sin efecto de costo, serializados con costo real.
   - B) PPP móvil por artículo y depósito — refleja costos por sucursal; las transferencias mueven costo y complican la conciliación.
   - C) PEPS por capas — continuidad con ProCoop; más cálculo y capas por depósito.
-- **Impacto si no se responde:** se asume A.
-- **Bloquea:** RF-STK-051, RF-STK-089, PRM-STK-001; O3 (costo de ingreso) y O8 (valorización).
+- **Impacto:** PPP móvil por tenant; costeo perpetuo opcional (**DEC-173**).
+- **Bloquea:** RF-STK-051, RF-STK-089, PRM-STK-001, PRM-STK-061; O3 (costo de ingreso) y O8 (valorización).
+- **Estado:** Respondida (DEC-173).
 
 ### PA-STK-02 — Validación del consumo de campo por el supervisor
 - **Pregunta:** ¿El consumo declarado por el técnico necesita validación del supervisor antes de su efecto?

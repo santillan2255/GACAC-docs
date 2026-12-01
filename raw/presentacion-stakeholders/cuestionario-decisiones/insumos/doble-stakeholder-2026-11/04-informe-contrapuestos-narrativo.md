@@ -6,6 +6,10 @@ Las **43 definiciones con impacto en diseño** ya se volcaron a la especificaci�
 
 **Origen:** exportes del cuestionario del 27–28 de noviembre de 2026.
 
+**Revisión Juan (post-mesa, ~01-12-2026):** en cada ítem figura **Revisión Juan** (misma versión que `04-informe-contrapuestos-narrativo.docx`). No reemplaza la respuesta original del export; aclara matices.
+
+**Validación temporal firme (Juan):** la revisión devuelta en el `.docx` se toma como **posición firme provisional** del stakeholder para cerrar spec y registrar DEC, hasta ratificación explícita posterior o corrección escrita. No hace falta una segunda ronda de “OK” ítem por ítem si la revisión ya matiza o confirma la postura. La propuesta de Agustín (`05-propuesta-acuerdo-contrapuestos-agustin.md`) es el **texto de acuerdo objetivo** donde encaja con esa revisión.
+
 ---
 
 ## 1. PA-CON-10 — Momento del asiento de cobros en caja
@@ -25,6 +29,8 @@ C: al rendir a tesorería.
 
 **Seguimiento sugerido.** Definir si la prioridad es **continuidad operativa** con cooperativas que vienen de ProCoop (cierre de caja) o **mayor granularidad contable** en tiempo real. Acordar un único evento contable estándar y, si hace falta, período de transición o parámetro por tenant. Validar impacto en cierre mensual y en reportes de caja del día.
 
+**Revisión Juan.** Durante la caja abierta pueden anularse operaciones; contabilizar al confirmar el pago genera asiento y contraasiento por cada anulación y “ensucia” la contabilidad. Por eso mantiene registrar al **cierre de caja**. **Verificar con contador.**
+
 ---
 
 ## 2. PA-FIS-26 — IVA 27 % según uso del suministro (DEC-102)
@@ -41,6 +47,8 @@ C: al rendir a tesorería.
 
 **Seguimiento sugerido.** Contador fiscal y responsable de facturación: listar **combinaciones titular × servicio × alícuota** que cada uno asume. Decidir si el producto implementa solo la matriz cerrada de la spec o la lista ampliada que propone Juan. Documentar en DEC si se extiende DEC-102.
 
+**Revisión Juan.** Además del 27 % en servicios públicos, hay excepciones por **característica de cuenta** (ej. equipos de riego registrados y aceptados por ERSeP → IVA 10,5 %), no solo por responsabilidad tributaria. **Verificar con contador.**
+
 ---
 
 ## 3. PA-INS-07 — Criterios de elegibilidad del padrón (votación)
@@ -54,6 +62,8 @@ C: al rendir a tesorería.
 **Respuesta de Agustín.** Opción **A** del cuestionario — regla estándar del índice.
 
 **Respuesta de Juan.** **Otra:** depende del **estatuto**; en general no puede votar quien tiene **deuda vencida de cualquier índole**, sin considerar morosos con **plan de pago al día**.
+
+**Revisión Juan.** **Configurable según estatuto.**
 
 **Seguimiento sugerido.** Decidir si GoodApps entrega **reglas parametrizables por tenant** (estatuto + tipos de deuda + planes) o un **comportamiento fijo**. Involucrar legal / asambleas. Dejar escrito qué pasa con planes de pago y con deuda no vencida.
 
@@ -73,6 +83,8 @@ C: al rendir a tesorería.
 
 **Seguimiento sugerido.** Prioridad alta: son posturas **opuestas**. Definir política única de **alta de persona** (asistencia al operador vs cero inferencia). Afecta calidad de datos fiscales y migración desde ProCoop. Si se adopta propuesta, aclarar que no se use fiscalmente hasta verificación.
 
+**Revisión Juan.** **Proponer hasta verificación** (alineado con opción A del índice, no con carga manual sin propuesta).
+
 ---
 
 ## 5. PA-PER-05 — Verificación en el padrón de ARCA
@@ -86,6 +98,8 @@ C: al rendir a tesorería.
 **Respuesta de Juan.** **Otra:** consultar ARCA **solo cuando la condición fiscal es distinta de Consumidor Final o No categorizado** — menos llamadas y menor costo operativo.
 
 **Seguimiento sugerido.** Equilibrar **cumplimiento fiscal** y **volumen de consultas**. Decidir si la regla de Juan se implementa como filtro sobre la opción A o reemplaza el diseño estándar. Acordar manejo de certificados (plataforma vs tenant).
+
+**Revisión Juan.** Al alta, al cambio de CUIT y periódica, **solo si tiene CUIT y no es consumidor final** (filtro sobre opción A).
 
 ---
 
@@ -101,6 +115,8 @@ C: al rendir a tesorería.
 
 **Seguimiento sugerido.** Comparar paso a paso el flujo ProCoop vs lo que pide Juan. Decidir si GoodApps **mejora** el proceso (workflow de titularidad) o **paridad** con legado. Definir qué ven operadores y socios en portal y qué tareas quedan para backoffice.
 
+**Revisión Juan.** INAES (1–10 ene.) cruza con entes oficiales y observa fallecidos; conviene **marcar** y canalizar **cambio de titularidad / transferencia de acciones** según resolución de depuración, sin asumir corte automático distinto del legado sin validar.
+
 ---
 
 ## 7. PA-PER-09 — Cuenta principal y titular sin cuentas
@@ -115,6 +131,8 @@ C: al rendir a tesorería.
 
 **Seguimiento sugerido.** Decidir rigidez del modelo de titular–cuenta para **CRM, facturación y socios**. Si se admite flexibilidad, documentar estados permitidos y reportes que no asuman “siempre una principal”.
 
+**Revisión Juan.** Para cuenta corriente conviene **al menos una cuenta** (no necesariamente marcada principal) para ventas sin servicio conectado.
+
 ---
 
 ## 8. PA-STK-01 — Método de costeo de existencias
@@ -128,6 +146,8 @@ C: al rendir a tesorería.
 **Respuesta de Juan.** **Otra:** costeo contable por **promedio ponderado** actualizable con cada compra, venta o uso.
 
 **Seguimiento sugerido.** Que contabilidad y stock validen si “promedio ponderado” de Juan es **equivalente** a la opción A del producto o exige otro motor. Evitar implementar dos semantics. Afecta O3, O8 y conciliación con ProCoop en migración.
+
+**Revisión Juan.** El **promedio ponderado es equivalente** a la opción A sugerida (PPP móvil por artículo).
 
 ---
 
@@ -145,6 +165,8 @@ C: al rendir a tesorería.
 
 **Seguimiento sugerido.** Unificar en un requisito: fuente primaria BCRA, **fallback manual obligatorio** (como pide Agustín) y confirmar que la letra B del índice lo cubre. Redactar regla para días sin cotización oficial.
 
+**Revisión Juan.** Fuente **ARCA, BCRA o Banco Nación** (configurable por tenant), con **carga manual** de respaldo.
+
 ---
 
 ## 10. PA-TES-11 — Retenciones recibidas y cómputo fiscal
@@ -160,6 +182,8 @@ C: al rendir a tesorería.
 **Respuesta de Juan.** Opción **A** — **configurable**, desactivado por defecto (tesorería verifica antes).
 
 **Seguimiento sugerido.** Mesa con tesorería y fiscal: decidir **default del producto** y si es parámetro por tenant. Si default es manual/configurable, documentar proceso de verificación de certificados.
+
+**Revisión Juan.** **Sostiene opción A** (configurable, desactivado por defecto).
 
 ---
 
@@ -177,6 +201,30 @@ C: al rendir a tesorería.
 
 **Seguimiento sugerido.** **Prioridad alta** junto con PER-04. Agustín fija un solo modelo; Juan pide flexibilidad con default. Contador y área comercial deben elegir: ¿solo total?, ¿solo cuota?, ¿parametrizable? Definición impacta implementación O8/O11 y migración de prácticas por cooperativa.
 
+**Revisión Juan.** **Configurable; facturar por el total** (default como opción A del índice).
+
+---
+
+## Cierre con validación firme de Juan + propuesta Agustín (~01-12-2026)
+
+| PA | Acuerdo de diseño (texto a DEC) | Juan (firme prov.) | Agustín | ¿DEC spec? |
+|---|---|---|---|---|
+| PER-04 | CUIL propuesto, no verificado hasta ARCA | Sí | Propuesta A | **Sí** — trámite |
+| PER-05 | A + solo con CUIT y no CF/NC | Sí | Sí | **Sí** — matiz PRM |
+| PER-08 | Fallecimiento: opción A + tarea transferencia / INAES | Sí | Sí | **Sí** — trámite |
+| PER-09 | A + excepciones; cuenta para venta sin servicio | Matiz cuenta comercial | A + consulta caso | **Sí** — nota en DEC |
+| STK-01 | PPP móvil; costeo opcional por tenant | Equivalente A | Sí | **Sí** — trámite |
+| VEN-02 | Configurable; default factura total | Sí | Cede a A | **Sí** (+ contador opcional) |
+| TES-09 | ARCA/BCRA/BNA + manual | Sí | Sí | **Sí** (+ contador elige fuente) |
+| TES-11 | A; default verificación tesorería | Sostiene A | Cede a A | **Sí** — trámite |
+| INS-07 | Padrón configurable por estatuto | Sí | Sí | **Sí** (+ defaults piloto) |
+| FIS-26 | A desactivada; insumo Juan al contador | + riego 10,5 % por cuenta | Sí | **Condicional** contador |
+| **CON-10** | Agustín: A default + resumen al cierre (`PRM-CON-025`) | **Firme: B** | A | **Único contrapuesto** |
+
+**Resumen:** volcado a especificación **01-12-2026** como **DEC-164…174** (`07-aplicacion-oleada-15-contrapuestos.md`, `06-checklist-contrapuestos-11.md`). **PA-CON-10:** compromiso DEC-169 (default al confirmar pago; tenant puede cierre de caja). **PA-FIS-26 / PA-TES-09:** activación y fuente siguen pendientes de contador.
+
+Documento de acuerdo: **`05-propuesta-acuerdo-contrapuestos-agustin.md`**.
+
 ---
 
 ## Cierre
@@ -185,4 +233,4 @@ Estos once ítems son los únicos donde **Juan y Agustín respondieron ambos** y
 
 **Sugerencia de orden de reunión:** PA-VEN-02 → PA-PER-04 → PA-CON-10 → PA-TES-11 → demás por módulo (PER, FIS, INS, STK, TES).
 
-*Generado 2026-11-30.*
+*Generado 2026-11-30. Revisión Juan incorporada ~2026-12-01 (`.docx` en esta carpeta).*

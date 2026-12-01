@@ -2584,8 +2584,8 @@ Corte: se migra el plan, la configuración y **todos los ejercicios históricos*
 ### PA-CON-10 — Momento del asiento de cobros en caja
 
 - **Opciones**: A) **(Recomendada)** Al confirmar el pago; el cierre de período exige cajas cerradas. B) Al cerrar la caja (como ProCoop con P3100). C) Al rendir a tesorería.
-- **Impacto si no se responde**: A (PRM-CON-025, PRM-CON-024). **Bloquea**: RF-CON-064.
-- **Estado:** **Pendiente mesa** (contrapuesto Juan B vs Agustín A; ver `04-informe-contrapuestos-narrativo.md`). Hasta nueva DEC, el diseño operativo usa **default A** (`PRM-CON-025 = onPaymentConfirmed`) y es coherente con **DEC-144** (resumen diario en cobranza masiva no implica diferir el trigger del cobro en caja individual).
+- **Impacto:** **DEC-169** — default A (`PRM-CON-025 = onPaymentConfirmed`); tenant puede B (`onCashboxClosed`) para continuidad ProCoop; cierre de período exige cajas cerradas. **Bloquea**: RF-CON-064.
+- **Estado:** Respondida (DEC-169).
 
 ### PA-CON-11 — Provisiones automáticas
 

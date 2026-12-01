@@ -2784,7 +2784,7 @@ Paralelo (T07, BASE §106): durante el paralelo factura por factura, M06 de Coop
   - B) Activarla por defecto para energía — riesgo de liquidar mal el IVA sin respaldo.
 - **Impacto si no se responde:** la alícuota se resuelve sin considerar el uso del suministro.
 - **Bloquea:** activación de PRM-FIS-125 en producción.
-- **Estado:** Pendiente (contador).
+- **Estado:** Respondida (DEC-102, **DEC-168**): regla desactivada hasta confirmación del contador; insumo stakeholder (sujetos, art. 28 LIVA, excepciones por atributo de cuenta p. ej. riego 10,5 %) para matriz futura. Activación de `PRM-FIS-125` pendiente de contador.
 
 ## 22. Trazabilidad de fuentes
 

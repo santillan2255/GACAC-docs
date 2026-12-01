@@ -304,7 +304,7 @@ Principios rectores, todos obligatorios:
 | RF-TES-103 | Presentar retenciones (lote) hacia M06 para su cómputo en la DDJJ del período, con control de concurrencia (una retención no se presenta dos veces) y anulación de la presentación si la suma coincide. | RN-08 §2.7 `PresentarRetenciones` (tipo 64), §15.1 (`UPDATE` condicionado, `AnularPresentarRetenciones`) | Estándar | O8 | Informado | Si otro usuario presentó una de las seleccionadas, el lote completo se rechaza con "ya fue presentada". |
 | RF-TES-104 | Registrar la salida de retenciones con destino distinto del cómputo (compensación, devolución solicitada, desestimación con motivo). | RN-08 §2.7 `PresentarSalidaRetenciones` | Estándar | O8 | Informado | Cada salida registra destino, motivo y responsable. |
 | RF-TES-105 | Editar número y tipo de una retención no presentada y el concepto del movimiento, con auditoría. | RN-08 §15.1 `GuardarPagoModificado` | Estándar | O8 | Informado | Una retención presentada no se edita. |
-| RF-TES-106 | Presentar automáticamente las retenciones al aceptar la rendición o al registrar el movimiento, según parámetro. | RN-08 §2.2 paso 5; RN-09 P2952 | Estándar | O8 | A validar (PA-TES-11) | Con el parámetro activo la retención queda "Presentada a M06" en el mismo acto. |
+| RF-TES-106 | Presentar automáticamente las retenciones al aceptar la rendición o al registrar el movimiento, según parámetro. | RN-08 §2.2 paso 5; RN-09 P2952; DEC-172 | Estándar | O8 | Adoptado (DEC-172; PA-TES-11) | Con PRM-TES-014 activo la retención queda "Presentada a M06" en el mismo acto; default desactivado. |
 
 ### 5.10 Cajas para pagos a proveedores
 
@@ -365,7 +365,7 @@ Principios rectores, todos obligatorios:
 |---|---|---|---|---|---|---|
 | RF-TES-140 | Habilitar monedas por tenant desde el catálogo ISO de plataforma, con descripción, abreviatura, símbolo, divisible, porcentaje de percepción, regla de redondeo, admite vuelto, permitida en caja y marca de sistema. | CAT `TIP_MON` (`DES_MON`, `DES_RED`, `SIMBOLO`, `COT_PES`, `DIVISIBLE`, `POR_PER`, `REDONDEO`, `PER_VUELTO`, `PERMITIDO`, `SISTEMA`); DFA M18 Monedas | Núcleo (ARS) / Estándar (otras) | O5 (ARS) / O8 | Informado | ARS siempre habilitada y no desactivable. |
 | RF-TES-141 | Registrar cotizaciones por moneda, fecha y hora, comprador y vendedor, con fuente (ARCA, BNA, manual) y usuario. | CAT `COT_DOL` (`FEC_COT`, `HOR_COT`, `COT_DOLAR`, `COD_MON`, `COTIZACION_VENTA`); FIC 11.3 | Estándar | O8 | Informado | No hay dos cotizaciones de la misma moneda, fuente y fecha-hora. |
-| RF-TES-142 | Obtener automáticamente la cotización diaria desde ARCA (`FEParamGetCotizacion`) u otra fuente configurada. | FIC 11.3 (`clsTipMon.GetCotizacion`) | Estándar | O8 | A validar (PA-TES-09) | Un fallo de la fuente genera alerta y permite carga manual con aprobación. |
+| RF-TES-142 | Obtener automáticamente la cotización diaria desde ARCA (`FEParamGetCotizacion`), BCRA o BNA según `PRM-TES-068`. | FIC 11.3 (`clsTipMon.GetCotizacion`); DEC-171 | Estándar | O8 | Adoptado (DEC-171; PA-TES-09) | Un fallo de la fuente genera alerta y permite carga manual con aprobación. |
 | RF-TES-143 | Valuar saldos en moneda extranjera a la cotización vigente a la fecha (última ≤ fecha) en disponibilidades y posición, e informar a M15 la diferencia de cambio al cierre. | RN-08 §15.1 `GetDisponibilidades` (última `COT_DOL` ≤ fecha) | Estándar | O8 | A validar (PA-TES-10) | El informe muestra saldo en moneda de origen, cotización usada y equivalente en pesos. |
 | RF-TES-144 | Usar la moneda por defecto configurada al cargar medios en caja y tesorería. | RN-08 §2.1 (P186) | Estándar | O5 | Informado | El medio se inicializa en la moneda del parámetro. |
 
@@ -2088,7 +2088,7 @@ Todos en `treasurySettings` (versionado y publicado por T04), ámbito tenant sal
 | PRM-TES-065 | `tes.cashFlow.hideEmployeePayments` | lógico | tenant | `true` | No mostrar facturas/pagos de empleados en previsiones salvo permiso | P2653 |
 | PRM-TES-066 | `tes.cashFlow.collectibilityCurve` | lista (`ageFromDays`, `percent`, `delayDays`) | tenant / servicio | 100 % al vencimiento | Curva de cobrabilidad para proyectar cobros | Nuevo (PA-TES-14) |
 | PRM-TES-067 | `tes.remittance.pendingAlertHours` | entero | tenant | 24 | Horas para alertar rendiciones no recibidas | Nuevo |
-| PRM-TES-068 | `tes.exchangeRates.source` | enum `arca`, `bna`, `manual` | tenant | `arca` | Fuente de cotizaciones | Nuevo (FIC 11.3; PA-TES-09) |
+| PRM-TES-068 | `tes.exchangeRates.source` | enum `arca`, `bcra`, `bna`, `manual` | tenant | `arca` | Fuente primaria de cotizaciones; manual aprobado como respaldo si falla (DEC-171; PA-TES-09) | Nuevo (FIC 11.3; PA-TES-09) |
 | PRM-TES-069 | `tes.alerts.checksDueDays` | entero | tenant | 3 | Días de anticipación para alertar valores a depositar y cheques propios a debitar | Nuevo |
 | PRM-TES-070 | `tes.payroll.originAccountId` | ref. cuenta financiera | tenant | — | Cuenta de origen por defecto para haberes (reemplaza el CBU de sueldos) | P2262 |
 | PRM-TES-071 | `tes.payroll.bankFormats[].param2406` | texto/número | tenant / banco | — | Dato para archivo de acreditación bancaria [VERIFICAR significado por banco] | P2406 |
@@ -2474,8 +2474,9 @@ Paralelo (O11): durante el paralelo con ProCoop, los saldos diarios por cuenta, 
   - A) ARCA (`FEParamGetCotizacion`) diaria, con carga manual aprobada como respaldo **(Recomendada)** — fuente oficial y la misma que usa la factura electrónica.
   - B) Banco Nación (cotización vendedor) — práctica contable habitual, requiere otra integración.
   - C) Solo carga manual — sin integración.
-- **Impacto si no se responde:** se asume A.
+- **Impacto:** fuente configurable `arca` \| `bcra` \| `bna`; manual de respaldo (**DEC-171**). Elección del contador en go-live.
 - **Bloquea:** RF-TES-142 (O8).
+- **Estado:** Respondida (DEC-171).
 
 ### PA-TES-10 — Cuentas en moneda extranjera
 - **Pregunta:** ¿Se admiten cuentas y movimientos en moneda extranjera en O8?
@@ -2493,8 +2494,9 @@ Paralelo (O11): durante el paralelo con ProCoop, los saldos diarios por cuenta, 
   - A) Configurable por tenant, desactivado por defecto: Tesorería verifica certificados y presenta por lote **(Recomendada)** — evita computar certificados no recibidos.
   - B) Siempre automática — menos trabajo, riesgo de cómputo sin certificado.
   - C) Siempre manual — sin opción.
-- **Impacto si no se responde:** se asume A.
+- **Impacto:** se aplica A (**DEC-172**).
 - **Bloquea:** RF-TES-106 (O8).
+- **Estado:** Respondida (DEC-172).
 
 ### PA-TES-12 — Pagos en efectivo desde caja de cobranza
 - **Pregunta:** ¿Se permite pagar a proveedores con efectivo de una caja de cobranza?
